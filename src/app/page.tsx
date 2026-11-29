@@ -1,10 +1,12 @@
 import Navbar from "@/components/layout/Navbar";
+import Footer from "@/components/layout/Footer";
 import Hero from "@/components/sections/Hero";
 import TwoWays from "@/components/sections/TwoWays";
 import Clients from "@/components/sections/Clients";
 import Method from "@/components/sections/Method";
 import Testimonials from "@/components/sections/Testimonials";
 import Faq from "@/components/sections/Faq";
+import Contact from "@/components/sections/Contact";
 
 export default function Home() {
   return (
@@ -17,13 +19,9 @@ export default function Home() {
         <Method />
         <Testimonials />
         <Faq />
-        <section
-          id="contact"
-          className="flex min-h-screen items-center bg-paper-alt px-5 sm:px-8 lg:px-12"
-        >
-          <h2 className="font-display text-4xl font-bold">Contact</h2>
-        </section>
+        <Contact />
       </main>
+      <Footer />
     </>
   );
 }

@@ -22,7 +22,7 @@ const content = {
     founderName: "Alex Mercer",
     founderRoles: "Former COO at TechFlow, GM at RetailGroup. BCom, MBA.",
     location: "New Zealand · Est. 2024",
-    founderImage: "/images/hux.jpg", // Ensure this exists in public/images
+    founderImage: "/images/hux.jpg", 
     ctas: [
       {
         label: "How it works",
@@ -60,7 +60,7 @@ function Cta({ label, href, variant }: CtaProps) {
     >
       <Link
         href={href}
-        className={`flex items-center justify-center rounded-full px-8 py-4 text-base font-semibold transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sage xl:text-[17px] ${styles}`}
+        className={`flex items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sage sm:px-8 sm:py-4 sm:text-base xl:text-[17px] ${styles}`}
       >
         {label}
       </Link>
@@ -287,16 +287,15 @@ export default function Hero() {
           data-on="false"
           className="absolute inset-0 z-10 data-[on=false]:invisible motion-reduce:relative motion-reduce:inset-auto motion-reduce:bg-charcoal motion-reduce:py-16"
         >
-          <div className="mx-auto flex h-full w-full max-w-7xl flex-col justify-center px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[160px] sm:px-8 sm:pb-10 lg:px-12 lg:pb-12 lg:pt-[180px] motion-reduce:pb-0 motion-reduce:pt-0">
+          <div className="mx-auto flex h-full w-full max-w-7xl flex-col overflow-y-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[100px] sm:px-8 sm:pb-10 sm:pt-[140px] lg:justify-center lg:overflow-visible lg:px-12 lg:pb-12 lg:pt-[180px] motion-reduce:overflow-visible motion-reduce:pb-0 motion-reduce:pt-0">
             
-            {/* Grid container set to items-stretch so columns share height */}
             <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-16">
               
-              {/* Left Column: Founder Image stretches to full height */}
+              {/* Left Column: Founder Image */}
               <div className="lg:col-span-5 flex flex-col">
                 <div 
                   data-about-item
-                  className="relative w-full h-full min-h-[400px] overflow-hidden rounded-[1.5rem] border border-paper/10 bg-charcoal/50"
+                  className="relative w-full flex-1 min-h-[250px] lg:min-h-[400px] overflow-hidden rounded-[1.5rem] border border-paper/10 bg-charcoal/50"
                 >
                   <Image
                     src={content.about.founderImage}
@@ -308,19 +307,19 @@ export default function Hero() {
                 </div>
               </div>
 
-              {/* Right Column: Text pushes content, CTA stays at bottom */}
+              {/* Right Column: Text & Content */}
               <div className="lg:col-span-7 flex flex-col justify-between h-full">
                 
                 {/* Top Content Area */}
                 <div>
-                  <h2 className="font-display text-[clamp(2rem,3.5vw,3.5rem)] font-bold leading-[1.1] tracking-[-0.03em] text-paper">
+                  <h2 className="font-display text-[clamp(1.75rem,3.5vw,3.5rem)] font-bold leading-[1.1] tracking-[-0.03em] text-paper">
                     Done the job, <span className="text-sage">not just advised on it.</span>
                   </h2>
                   
                   <div className="mt-6 flex flex-col gap-4">
                     {content.about.paragraphs.map((paragraph) => (
                       <div key={paragraph} data-about-item>
-                        <p className="text-base font-medium leading-relaxed text-paper/80 sm:text-lg xl:text-xl">
+                        <p className="text-sm font-medium leading-relaxed text-paper/80 sm:text-base lg:text-lg xl:text-xl">
                           {paragraph}
                         </p>
                       </div>
@@ -329,21 +328,21 @@ export default function Hero() {
 
                   <div 
                     data-about-item
-                    className="mt-6 inline-flex flex-col rounded-2xl border border-paper/10 bg-paper/[0.03] p-5 backdrop-blur-sm"
+                    className="mt-6 inline-flex flex-col rounded-2xl border border-paper/10 bg-paper/[0.03] p-4 backdrop-blur-sm sm:p-5"
                   >
                     <p className="text-base font-bold text-paper">
                       {content.about.founderName}
                     </p>
-                    <p className="mt-1 text-sm font-medium text-paper/70">
+                    <p className="mt-1 text-xs font-medium text-paper/70 sm:text-sm">
                       {content.about.founderRoles}
                     </p>
-                    <p className="mt-2 text-xs font-semibold uppercase tracking-widest text-sage">
+                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-widest text-sage sm:text-xs">
                       {content.about.location}
                     </p>
                   </div>
                 </div>
 
-                {/* Bottom CTA Area pushed to the bottom by justify-between */}
+                {/* Bottom CTA Area */}
                 <div
                   data-about-item
                   className="mt-8 flex flex-col gap-3 border-t border-paper/10 pt-6 sm:flex-row sm:gap-4"
