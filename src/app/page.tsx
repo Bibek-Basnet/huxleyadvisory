@@ -1,5 +1,3 @@
-import Navbar from "@/components/layout/Navbar";
-import Footer from "@/components/layout/Footer";
 import Hero from "@/components/sections/Hero";
 import TwoWays from "@/components/sections/TwoWays";
 import Clients from "@/components/sections/Clients";
@@ -11,7 +9,7 @@ import Contact from "@/components/sections/Contact";
 export default function Home() {
   return (
     <>
-      <Navbar />
+      
       <main>
         <Hero />
         <TwoWays />
@@ -21,7 +19,7 @@ export default function Home() {
         <Faq />
         <Contact />
       </main>
-      <Footer />
+      
     </>
   );
 }
