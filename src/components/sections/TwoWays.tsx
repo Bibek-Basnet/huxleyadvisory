@@ -17,7 +17,7 @@ const content = {
       tab: "A strategic plan",
       question: "Need a plan your whole team actually understands?",
       title: "A strategic plan",
-      text: "A short, practical plan that cuts through the noise. We help you define exactly where you are, where you want to be, and the concrete steps that will get you there. No 100-page decks—just a clear roadmap that aligns your team and drives execution.",
+      text: "A short, practical plan that cuts through the noise. We help you define exactly where you are, where you want to be, and the concrete steps that will get you there. No 100-page decks-just a clear roadmap that aligns your team and drives execution.",
       points: ["Business plans", "Growth plans", "Planning days"],
       audience: "SMEs and Startups",
       cta: { label: "Explore Strategic Planning", href: "/#contact" }, // You can update this link later
@@ -28,7 +28,7 @@ const content = {
       tab: "A part-time senior leader",
       question: "Need senior leadership without a full-time hire?",
       title: "A part-time senior leader",
-      text: "An experienced General Manager or Operations lead embedded in your business one to three days a week. You get the strategic oversight, operational rigor, and calm leadership of a seasoned executive—without the overhead of a full-time salary.",
+      text: "An experienced General Manager or Operations lead embedded in your business one to three days a week. You get the strategic oversight, operational rigor, and calm leadership of a seasoned executive-without the overhead of a full-time salary.",
       points: ["Part-time GM", "Operations lead", "Leave cover"],
       audience: "Established Businesses",
       cta: { label: "Explore Part-time Leadership", href: "/#contact" }, // You can update this link later
