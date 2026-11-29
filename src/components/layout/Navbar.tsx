@@ -11,9 +11,8 @@ import {
 } from "motion/react";
 
 const links = [
-  { label: "Fractional", href: "/fractional" },
-  { label: "Impact and SROI", href: "/impact-and-sroi" },
-  { label: "Method", href: "/#method" },
+  { label: "Services", href: "/#twoways" }, // Updated to match the section ID
+  { label: "How it works", href: "/#method" },
   { label: "Testimonials", href: "/#testimonials" },
   { label: "Contact", href: "/#contact" },
 ];
@@ -67,7 +66,12 @@ export default function Navbar() {
       if (pathname === "/") {
         const element = document.getElementById(targetId);
         if (element) {
-          element.scrollIntoView({ behavior: "smooth" });
+          // Added a small delay to let the mobile menu close before scrolling
+          setTimeout(() => {
+            const yOffset = -80; // Adjust this if your navbar height changes
+            const y = element.getBoundingClientRect().top + window.scrollY + yOffset;
+            window.scrollTo({ top: y, behavior: "smooth" });
+          }, 100);
         }
       } else {
         router.push(href);
@@ -77,7 +81,6 @@ export default function Navbar() {
 
   const dark = scrolled || open;
 
-  // Added border and shadow logic to match the reference image
   const headerSurface =
     scrolled && !open 
       ? "bg-charcoal/70 backdrop-blur-xl border-b border-white/10 shadow-sm" 

@@ -1,118 +1,61 @@
 "use client";
 
-import { Fragment, useRef, useState } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
-
-type DeliverItem = {
-  number: string;
-  title: string;
-  shortText: string;
-  detailedText: string;
-};
+import { Fragment, useRef } from "react";
+import Link from "next/link";
+import { gsap, useGSAP, ScrollTrigger } from "@/lib/gsap";
 
 const content = {
-  intro: {
-    heading: [
-      { text: "Inputs in.", accent: false },
-      { text: "Impact out.", accent: true },
-    ],
-    body: "Whether we’re embedding a fractional executive or building an SROI framework, every engagement follows the same discipline: start with your reality - not a templated framework - and work backward from the outcomes that actually move your metrics.",
-  },
-  stages: [
+  heading: "How it works.",
+  tracks: [
     {
-      number: "01",
-      title: "Inputs",
-      items: ["Business context", "Data", "Stakeholder interviews"],
+      title: "A strategic plan",
+      steps: [
+        {
+          title: "Listen",
+          text: "We spend time with you, your team, your numbers and your customers.",
+        },
+        {
+          title: "Plan",
+          text: "We agree a simple plan: clear priorities, and who owns what.",
+        },
+        {
+          title: "Implement",
+          text: "We help your team put it into action, set up the tracking and keep momentum.",
+        },
+        {
+          title: "Review",
+          text: "Regular check-ins to measure progress and adjust the plan as things change.",
+        },
+      ],
     },
     {
-      number: "02",
-      title: "Outputs",
-      items: ["Strategic findings", "Recommendations", "Frameworks"],
-    },
-    {
-      number: "03",
-      title: "Outcomes",
-      items: ["Implemented changes", "Operational shifts", "Capability building"],
-    },
-    {
-      number: "04",
-      title: "Impact",
-      items: ["Measurable business results", "Validated ROI"],
+      title: "A part-time senior leader",
+      steps: [
+        {
+          title: "Scope",
+          text: "We agree the role, the days and what success looks like.",
+        },
+        {
+          title: "Lead",
+          text: "We join your team one to three days a week and own the results.",
+        },
+        {
+          title: "Hand over",
+          text: "When the job is done or you're ready to hire, we hand over properly.",
+        },
+        {
+          title: "Stay on call",
+          text: "Still here after we step back, for advice, check-ins or extra help when you need it.",
+        },
+      ],
     },
   ],
-  pills: [
-    "Lower CAC",
-    "Increased efficiency",
-    "Funder-grade evidence",
-    "Long-term resilience",
-    "Reduced burn",
-  ],
-  delivers: {
-    heading: [
-      { text: "What every Huxley Advisory", accent: false },
-      { text: "engagement delivers.", accent: "last" as const },
-    ],
-    items: [
-      {
-        number: "01",
-        title: "Senior in the room.",
-        shortText: "A senior operator with their name on the outcome.",
-        detailedText: "A senior operator with their name on the outcome - embedded, accountable, and present when decisions are made. We don't delegate to juniors or send slide decks from a distance; we're in the trenches with you.",
-      },
-      {
-        number: "02",
-        title: "Outcomes you can defend.",
-        shortText: "Every deliverable produces a number, a narrative, or a framework.",
-        detailedText: "Every deliverable produces a number, a narrative, or a framework that holds up in front of a board, a funder, or a sceptical CFO. We build the evidence so you can defend the investment with confidence.",
-      },
-      {
-        number: "03",
-        title: "A sharper team at the end.",
-        shortText: "Capability transfer is a core deliverable, not a courtesy.",
-        detailedText: "Capability transfer is a core deliverable, not a courtesy. Your team leaves the engagement more capable than when we arrived, equipped with the tools and frameworks to sustain the momentum.",
-      },
-    ] as DeliverItem[],
+  both: {
+    lead: "Doing both?",
+    text: "We write the plan, then stay on to lead it.",
+    link: { label: "Have a chat", href: "/#contact" },
   },
-};
-
-type HeadingPart = { text: string; accent: boolean | "last" };
-
-type HeadingProps = {
-  parts: readonly HeadingPart[];
-  inline?: boolean;
-};
-
-function Heading({ parts, inline = false }: HeadingProps) {
-  return (
-    <>
-      {parts.map((part, partIndex) => (
-        <Fragment key={part.text}>
-          <span className={inline ? "block sm:inline" : "block"}>
-            {part.text.split(" ").map((word, index, all) => {
-              const accent =
-                part.accent === true ||
-                (part.accent === "last" && index === all.length - 1);
-              return (
-                <Fragment key={`${word}-${index}`}>
-                  <span className="inline-block overflow-hidden pb-[0.1em] align-top">
-                    <span
-                      data-word
-                      className={`inline-block ${accent ? "text-moss" : ""}`}
-                    >
-                      {word}
-                    </span>
-                  </span>
-                  {index < all.length - 1 ? " " : null}
-                </Fragment>
-              );
-            })}
-          </span>
-          {inline && partIndex < parts.length - 1 ? " " : null}
-        </Fragment>
-      ))}
-    </>
-  );
-}
+} as const;
 
 function pick<T extends Element = HTMLElement>(
   selector: string,
@@ -123,13 +66,9 @@ function pick<T extends Element = HTMLElement>(
 
 export default function Method() {
   const root = useRef<HTMLElement>(null);
-  const intro = useRef<HTMLDivElement>(null);
-  const stages = useRef<HTMLOListElement>(null);
-  const pills = useRef<HTMLUListElement>(null);
-  const deliverHead = useRef<HTMLDivElement>(null);
-  const deliverList = useRef<HTMLUListElement>(null);
-  
-  const [expandedCard, setExpandedCard] = useState<number | null>(0);
+  const head = useRef<HTMLDivElement>(null);
+  const band = useRef<HTMLDivElement>(null);
+  const words = content.heading.split(" ");
 
   useGSAP(
     () => {
@@ -141,78 +80,88 @@ export default function Method() {
         gsap
           .timeline({
             defaults: { ease: "power4.out" },
-            scrollTrigger: { trigger: intro.current, start: "top 85%", once: true },
+            scrollTrigger: { trigger: head.current, start: "top 85%", once: true },
           })
-          .from(pick("[data-word]", intro.current), {
+          .from(pick("[data-word]", head.current), {
             yPercent: 115,
             duration: 1.1,
             stagger: 0.08,
-          })
-          .from("[data-intro-text]", { y: 24, opacity: 0, duration: 0.9 }, 0.3);
+          });
 
-        gsap
-          .timeline({
-            defaults: { ease: "power4.out" },
-            scrollTrigger: { trigger: stages.current, start: "top 85%", once: true },
-          })
-          .from(pick("[data-stage]", stages.current), {
-            y: 50,
+        pick("[data-track]", root.current).forEach((track) => {
+          gsap.from(track, {
+            y: 60,
             opacity: 0,
-            duration: 1,
-            stagger: 0.12,
+            duration: 1.1,
+            ease: "power4.out",
             clearProps: "transform,opacity",
-          })
-          .from(
-            pick("[data-connector]", stages.current),
-            { scaleX: 0, duration: 1.1, stagger: 0.18, ease: "power3.inOut" },
-            0.3,
-          );
-
-        gsap.from(pick("[data-pill]", pills.current), {
-          y: 20,
-          opacity: 0,
-          duration: 0.7,
-          stagger: 0.06,
-          ease: "power4.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: { trigger: pills.current, start: "top 92%", once: true },
+            scrollTrigger: { trigger: track, start: "top 88%", once: true },
+          });
         });
 
-        gsap
-          .timeline({
-            defaults: { ease: "power4.out" },
-            scrollTrigger: {
-              trigger: deliverHead.current,
-              start: "top 88%",
-              once: true,
+        pick("[data-step]", root.current).forEach((step) => {
+          const node = step.querySelector<HTMLElement>("[data-node]");
+          const body = step.querySelector<HTMLElement>("[data-step-body]");
+          const fill = step.querySelector<HTMLElement>("[data-seg-fill]");
+
+          if (body) {
+            gsap.from(body, {
+              y: 28,
+              opacity: 0,
+              duration: 0.9,
+              ease: "power4.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: { trigger: step, start: "top 88%", once: true },
+            });
+          }
+
+          ScrollTrigger.create({
+            trigger: step,
+            start: "top 62%",
+            onEnter: () => {
+              if (node) node.dataset.active = "true";
             },
-          })
-          .from(pick("[data-word]", deliverHead.current), {
-            yPercent: 115,
-            duration: 1.1,
-            stagger: 0.05,
+            onLeaveBack: () => {
+              if (node) node.dataset.active = "false";
+            },
           });
 
-        gsap
-          .timeline({
-            defaults: { ease: "power4.out" },
-            scrollTrigger: {
-              trigger: deliverList.current,
-              start: "top 88%",
-              once: true,
-            },
-          })
-          .from(pick("[data-card]", deliverList.current), {
-            y: 70,
-            opacity: 0,
-            duration: 1,
-            stagger: 0.12,
-            clearProps: "transform,opacity",
-          });
+          if (fill) {
+            gsap.fromTo(
+              fill,
+              { scaleY: 0 },
+              {
+                scaleY: 1,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: step,
+                  start: "top 62%",
+                  end: "bottom 62%",
+                  scrub: 0.4,
+                },
+              },
+            );
+          }
+        });
+
+        gsap.from(pick("[data-band-line]", band.current), {
+          y: 24,
+          opacity: 0,
+          duration: 0.9,
+          stagger: 0.12,
+          ease: "power4.out",
+          clearProps: "transform,opacity",
+          scrollTrigger: { trigger: band.current, start: "top 95%", once: true },
+        });
+
+        document.fonts?.ready.then(() => ScrollTrigger.refresh());
       });
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
         gsap.set("[data-method-content]", { visibility: "visible" });
+        pick("[data-node]", root.current).forEach((node) => {
+          node.dataset.active = "true";
+        });
       });
 
       return () => mm.revert();
@@ -224,149 +173,102 @@ export default function Method() {
     <section
       id="method"
       ref={root}
-      className="bg-paper pb-16 pt-24 sm:pb-20 lg:pb-28 lg:pt-28"
+      className="bg-paper py-20 sm:py-24 lg:py-28"
     >
       <div className="mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
-        <div ref={intro} data-method-content className="invisible">
-          <h2 className="font-display text-[clamp(2.25rem,5.4vw,5.25rem)] font-bold leading-[1.02] tracking-[-0.04em] text-ink">
-            <Heading parts={content.intro.heading} inline />
+        <div ref={head} data-method-content className="invisible">
+          <h2 className="font-display text-[clamp(2rem,3.6vw,3.5rem)] font-bold leading-[1.05] tracking-[-0.035em] text-ink">
+            {words.map((word, index) => (
+              <Fragment key={`${word}-${index}`}>
+                <span className="inline-block overflow-hidden pb-[0.1em] align-top">
+                  <span
+                    data-word
+                    className={`inline-block ${
+                      index === words.length - 1 ? "text-moss" : ""
+                    }`}
+                  >
+                    {word}
+                  </span>
+                </span>
+                {index < words.length - 1 ? " " : null}
+              </Fragment>
+            ))}
           </h2>
-          <p
-            data-intro-text
-            className="mt-5 max-w-2xl text-base font-semibold leading-relaxed text-graphite sm:text-lg lg:text-xl"
-          >
-            {content.intro.body}
-          </p>
         </div>
 
-        <ol
-          ref={stages}
-          className="mt-12 grid gap-10 sm:grid-cols-2 lg:mt-16 lg:grid-cols-4 lg:gap-x-8"
-        >
-          {content.stages.map((stage, index) => (
-            <li
-              key={stage.title}
-              data-stage
+        <div className="mt-8 grid gap-4 lg:mt-12 lg:grid-cols-2 lg:grid-rows-[auto_repeat(4,auto)] lg:gap-x-5 lg:gap-y-0">
+          {content.tracks.map((track) => (
+            <article
+              key={track.title}
+              data-track
               data-method-content
-              className="group invisible"
+              className="invisible flex flex-col rounded-[1.5rem] border border-ink/10 bg-white p-6 sm:p-8 lg:row-span-5 lg:grid lg:grid-rows-subgrid lg:p-10"
             >
-              <div className="flex items-center gap-4">
-                <span className="text-sm font-semibold text-moss lg:text-base">
-                  Stage {stage.number}
-                </span>
-                {index < content.stages.length - 1 ? (
-                  <span
-                    data-connector
-                    aria-hidden="true"
-                    className="hidden h-[1px] flex-1 origin-left bg-gradient-to-r from-ink/15 to-moss/40 lg:block relative"
-                  >
-                    <svg
-                      className="absolute -right-1 -top-[3.5px] h-2 w-2 text-moss/60"
-                      viewBox="0 0 8 8"
-                      fill="none"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      <path d="M1 4H7M7 4L4 1M7 4L4 7" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  </span>
-                ) : null}
-              </div>
-              <h3 className="mt-3 font-display text-3xl font-bold tracking-tight text-ink transition-colors duration-300 group-hover:text-moss lg:text-4xl xl:text-5xl">
-                {stage.title}
+              <h3 className="pb-8 font-display text-3xl font-bold tracking-tight text-ink lg:text-4xl">
+                {track.title}
               </h3>
-              <ul className="mt-4 flex flex-col gap-1">
-                {stage.items.map((item) => (
+
+              <ol className="lg:row-span-4 lg:grid lg:grid-rows-subgrid">
+                {track.steps.map((step, index) => (
                   <li
-                    key={item}
-                    className="text-base font-semibold leading-snug text-graphite lg:text-lg"
+                    key={step.title}
+                    data-step
+                    className="group relative grid grid-cols-[2.5rem_1fr] gap-x-5 pb-8 last:pb-0"
                   >
-                    {item}
+                    <span
+                      data-node
+                      data-active="false"
+                      className="relative z-10 flex h-10 w-10 items-center justify-center rounded-full border-2 border-ink/15 bg-white text-sm font-bold text-ink transition-colors duration-500 group-hover:border-accent data-[active=true]:border-accent data-[active=true]:bg-accent data-[active=true]:text-paper"
+                    >
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+
+                    {index < track.steps.length - 1 ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute bottom-1 left-[calc(1.25rem-1px)] top-11 w-0.5 bg-ink/10"
+                      >
+                        <span
+                          data-seg-fill
+                          className="block h-full w-full origin-top bg-accent [transform:scaleY(0)] motion-reduce:[transform:none]"
+                        />
+                      </span>
+                    ) : null}
+
+                    <div data-step-body className="pt-1.5">
+                      <h4 className="font-display text-xl font-bold tracking-tight text-ink transition-colors duration-300 group-hover:text-moss lg:text-2xl">
+                        {step.title}
+                      </h4>
+                      <p className="mt-1.5 text-base font-normal leading-relaxed text-graphite lg:text-lg">
+                        {step.text}
+                      </p>
+                    </div>
                   </li>
                 ))}
-              </ul>
-            </li>
+              </ol>
+            </article>
           ))}
-        </ol>
+        </div>
 
-        <ul ref={pills} className="mt-10 flex flex-wrap gap-2 lg:mt-14">
-          {content.pills.map((pill) => (
-            <li
-              key={pill}
-              data-pill
-              data-method-content
-              className="invisible rounded-full border border-ink/20 bg-white px-5 py-2.5 text-sm font-semibold text-ink transition-colors duration-300 hover:border-moss hover:bg-moss hover:text-paper lg:text-base"
-            >
-              {pill}
-            </li>
-          ))}
-        </ul>
-
-        <div className="mt-20 lg:mt-28">
-          <div ref={deliverHead} data-method-content className="invisible">
-            <h2 className="max-w-3xl font-display text-[clamp(2rem,4.2vw,4rem)] font-bold leading-[1.04] tracking-[-0.035em] text-ink">
-              <Heading parts={content.delivers.heading} />
-            </h2>
-          </div>
-
-          <ul
-            ref={deliverList}
-            className="mt-10 flex flex-col gap-4 lg:mt-14 lg:h-[380px] lg:flex-row lg:items-stretch lg:gap-4"
+        <div
+          ref={band}
+          data-method-content
+          className="invisible mt-8 flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-4 lg:mt-10"
+        >
+          <p
+            data-band-line
+            className="text-base font-normal text-graphite lg:text-lg"
           >
-            {content.delivers.items.map((item, index) => {
-              const isExpanded = expandedCard === index;
-              return (
-                <li
-                  key={item.title}
-                  data-card
-                  data-method-content
-                  className={`invisible group relative flex flex-col overflow-hidden rounded-[1.5rem] transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
-                    isExpanded
-                      ? "lg:flex-[2] bg-white shadow-[0_20px_50px_-12px_rgba(0,0,0,0.1)] border border-ink/5"
-                      : "lg:flex-1 bg-gradient-to-b from-white to-paper/40 shadow-sm border border-ink/10 hover:border-moss/30 hover:shadow-md"
-                  }`}
-                  onMouseEnter={() => setExpandedCard(index)}
-                  onFocus={() => setExpandedCard(index)}
-                  tabIndex={0}
-                >
-                  <div
-                    className={`absolute top-0 left-0 right-0 h-1.5 transition-colors duration-500 ${
-                      isExpanded ? "bg-moss" : "bg-transparent group-hover:bg-moss/30"
-                    }`}
-                  />
-
-                  <div className="flex flex-1 flex-col p-6 lg:p-8">
-                    <div className="pb-4">
-                      <span
-                        className={`inline-flex h-10 w-10 items-center justify-center rounded-xl font-display text-lg font-bold transition-all duration-500 ${
-                          isExpanded
-                            ? "bg-moss text-white shadow-md shadow-moss/20"
-                            : "bg-ink/5 text-ink/40 group-hover:bg-moss/10 group-hover:text-moss"
-                        }`}
-                      >
-                        {item.number}
-                      </span>
-                    </div>
-
-                    <h3 className="font-display text-2xl font-bold leading-tight tracking-tight text-ink lg:text-3xl">
-                      {item.title}
-                    </h3>
-                    
-                    <p className="mt-2 text-lg font-semibold leading-snug text-graphite lg:text-xl">
-                      {item.shortText}
-                    </p>
-
-                    <div
-                      className={`mt-4 flex-1 text-base font-medium leading-relaxed text-graphite/80 transition-all duration-700 ${
-                        isExpanded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4 lg:pointer-events-none"
-                      }`}
-                    >
-                      {item.detailedText}
-                    </div>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+            <span className="font-semibold text-moss">{content.both.lead}</span>{" "}
+            {content.both.text}
+          </p>
+          <Link
+            data-band-line
+            href={content.both.link.href}
+            className="w-fit text-base font-semibold text-ink underline decoration-ink/30 decoration-1 underline-offset-4 transition-colors duration-300 hover:decoration-moss focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent lg:text-lg"
+          >
+            {content.both.link.label}
+          </Link>
         </div>
       </div>
     </section>

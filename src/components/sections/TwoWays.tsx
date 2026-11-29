@@ -7,31 +7,31 @@ import { Check } from "@phosphor-icons/react";
 import { gsap, useGSAP } from "@/lib/gsap";
 
 const content = {
-  heading: "Which gap are you closing?",
+  heading: "Two ways we help.",
   intro:
-    "Two distinct practices, one standard: senior people, accountable for outcomes. Pick the door that sounds like your Monday morning.",
+    "Each stands on its own. Choose one, or both together.",
   ways: [
     {
-      id: "fractional",
+      id: "strategic-plan",
       number: "01",
-      tab: "Fractional",
-      question: "Need senior leadership without a full-time hire?",
-      title: "Fractional Leadership and Strategists",
-      text: "A seasoned executive - CEO, CFO, CMO or COO calibre - embedded in your business two to three days a week. In the room, on the decisions, accountable for results.",
-      points: ["Fractional C-suite", "Retainer or project", "4-phase method"],
-      audience: "For-profit and NFP",
-      cta: { label: "Explore Fractional", href: "/fractional" },
+      tab: "A strategic plan",
+      question: "Need a plan your whole team actually understands?",
+      title: "A strategic plan",
+      text: "A short, practical plan that cuts through the noise. We help you define exactly where you are, where you want to be, and the concrete steps that will get you there. No 100-page decks—just a clear roadmap that aligns your team and drives execution.",
+      points: ["Business plans", "Growth plans", "Planning days"],
+      audience: "SMEs and Startups",
+      cta: { label: "Explore Strategic Planning", href: "/#contact" }, // You can update this link later
     },
     {
-      id: "impact",
+      id: "senior-leader",
       number: "02",
-      tab: "Impact and SROI",
-      question: "Need to prove your impact to funders and boards?",
-      title: "Impact and SROI",
-      text: "Social Return on Investment, Theory of Change and impact reporting - funder-grade evidence of the outcomes you create, and a narrative your board can stand behind.",
-      points: ["SROI analysis", "Theory of change", "Impact reporting"],
-      audience: "NFP and purpose-led",
-      cta: { label: "Explore Impact and SROI", href: "/impact-and-sroi" },
+      tab: "A part-time senior leader",
+      question: "Need senior leadership without a full-time hire?",
+      title: "A part-time senior leader",
+      text: "An experienced General Manager or Operations lead embedded in your business one to three days a week. You get the strategic oversight, operational rigor, and calm leadership of a seasoned executive—without the overhead of a full-time salary.",
+      points: ["Part-time GM", "Operations lead", "Leave cover"],
+      audience: "Established Businesses",
+      cta: { label: "Explore Part-time Leadership", href: "/#contact" }, // You can update this link later
     },
   ],
 } as const;
@@ -54,7 +54,6 @@ export default function TwoWays() {
 
         tl.from("[data-ways-word]", { yPercent: 115, duration: 1, stagger: 0.05 })
           .from("[data-ways-intro]", { y: 20, opacity: 0, duration: 0.8 }, 0.3)
-          // Fixed animation to ensure cards properly reveal
           .fromTo(
             "[data-ways-card]",
             { y: 60, opacity: 0 },
@@ -74,7 +73,9 @@ export default function TwoWays() {
 
   return (
     <MotionConfig reducedMotion="user">
+      {/* Added id="twoways" here */}
       <section
+        id="twoways"
         ref={root}
         className="relative z-20 bg-paper pb-24 pt-20 sm:pb-32 sm:pt-28 lg:pt-32"
       >
@@ -107,7 +108,7 @@ export default function TwoWays() {
             </p>
           </div>
 
-          {/* Two Card Layout - Removed 'invisible' class here so it's always visible on load */}
+          {/* Two Card Layout */}
           <div
             data-ways-content
             className="mt-12 grid gap-6 lg:mt-16 lg:grid-cols-2 lg:gap-8"

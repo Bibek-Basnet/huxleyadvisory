@@ -4,7 +4,6 @@ import { Fragment, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
-import { EnvelopeSimple, LinkedinLogo, InstagramLogo, FacebookLogo } from "@phosphor-icons/react";
 import { gsap, useGSAP, ScrollTrigger } from "@/lib/gsap";
 
 const content = {
@@ -12,43 +11,29 @@ const content = {
     { text: "A clear plan, a senior leader", accent: false },
     { text: "or both.", accent: true },
   ],
-  body: "We write practical strategic plans and provide experienced leaders part-time for NZ businesses. Take one, or combine them.No templated frameworks, just senior operators who have run the functions they now lead.",
+  body: "We write practical strategic plans and provide experienced leaders part-time for NZ businesses. Take one, or combine them. No templated frameworks, just senior operators who have run the functions they now lead.",
   image: { src: "/images/hero.jpg", alt: "" },
   about: {
-    heading: "Senior-led, accountable for outcomes.",
+    heading: "Done the job, not just advised on it.",
     paragraphs: [
-      {
-        lead: "The objection.",
-        text: "Huxley Advisory was founded on a simple premise: organisations don’t need more advice - they need senior people in the room, accountable for outcomes. So that’s the firm we built.",
-      },
-      {
-        lead: "Senior-led, always.",
-        text: "Every engagement is delivered by operators who have run the functions they now lead for clients - across entertainment, retail, wellness, skincare and the not-for-profit sector. No juniors learning on your budget.",
-      },
+      "Huxley Advisory is run by someone who has led organisations, not just advised them. The person you meet is the person who does the work. No reports left in a drawer.",
+      "We bring real-world operational experience to every engagement, ensuring that the strategy we build together is actually executable.",
     ],
+    founderName: "Alex Mercer",
+    founderRoles: "Former COO at TechFlow, GM at RetailGroup. BCom, MBA.",
+    location: "New Zealand · Est. 2024",
+    founderImage: "/images/hux.jpg", // Ensure this exists in public/images
     ctas: [
       {
-        label: "Book a Fractional conversation",
+        label: "How it works",
+        href: "/#method",
+        variant: "outline",
+      },
+      {
+        label: "Have a chat",
         href: "/#contact",
         variant: "solid",
       },
-      {
-        label: "Talk Impact measurement",
-        href: "/#contact",
-        variant: "outline",
-      },
-    ],
-    stats: [
-      { display: "2024", from: 2000, to: 2024, suffix: "", label: "Founded" },
-      { display: "2", from: 0, to: 2, suffix: "", label: "Countries" },
-      { display: "46", from: 0, to: 46, suffix: "", label: "Engagements delivered" },
-      { display: "100%", from: 0, to: 100, suffix: "%", label: "Senior-led, always" },
-    ],
-    socials: [
-      { label: "Email", href: "mailto:hello@huxleyadvisory.com", icon: EnvelopeSimple },
-      { label: "LinkedIn", href: "https://linkedin.com", icon: LinkedinLogo },
-      { label: "Instagram", href: "https://instagram.com", icon: InstagramLogo },
-      { label: "Facebook", href: "https://facebook.com", icon: FacebookLogo },
     ],
   },
 } as const;
@@ -187,46 +172,7 @@ export default function Hero() {
             { y: 30, autoAlpha: 0 },
             { y: 0, autoAlpha: 1, ease: "none", duration: 0.07, stagger: 0.03 },
             0.42,
-          )
-          .fromTo(
-            "[data-about-stat]",
-            { y: 40, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, ease: "none", duration: 0.07, stagger: 0.03 },
-            0.47,
-          )
-          .fromTo(
-            "[data-about-social]",
-            { y: 20, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, ease: "none", duration: 0.07 },
-            0.52,
           );
-
-        const counters: HTMLElement[] = root.current
-          ? Array.from(
-              root.current.querySelectorAll<HTMLElement>("[data-about-count]"),
-            )
-          : [];
-
-        counters.forEach((el) => {
-          const from = Number(el.dataset.from);
-          const to = Number(el.dataset.to);
-          const suffix = el.dataset.suffix ?? "";
-          const state = { value: from };
-
-          zoom.fromTo(
-            state,
-            { value: from },
-            {
-              value: to,
-              ease: "none",
-              duration: 0.12,
-              onUpdate: () => {
-                el.textContent = `${Math.round(state.value)}${suffix}`;
-              },
-            },
-            0.47,
-          );
-        });
 
         zoom.to({}, { duration: 0.4 }, 0.6);
 
@@ -334,100 +280,79 @@ export default function Hero() {
           </p>
         </div>
 
-        {/* Sophisticated About Section Overlay */}
+        {/* About Section Overlay */}
         <div
           ref={panel}
           data-about-panel
           data-on="false"
           className="absolute inset-0 z-10 data-[on=false]:invisible motion-reduce:relative motion-reduce:inset-auto motion-reduce:bg-charcoal motion-reduce:py-16"
         >
-          <div className="mx-auto flex h-full w-full max-w-7xl flex-col justify-center px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[140px] sm:px-8 sm:pb-10 lg:px-12 lg:pb-12 lg:pt-[160px] motion-reduce:pb-0 motion-reduce:pt-0">
+          <div className="mx-auto flex h-full w-full max-w-7xl flex-col justify-center px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[160px] sm:px-8 sm:pb-10 lg:px-12 lg:pb-12 lg:pt-[180px] motion-reduce:pb-0 motion-reduce:pt-0">
             
-            <div className="grid items-start gap-12 lg:grid-cols-12 lg:gap-16">
+            {/* Grid container set to items-stretch so columns share height */}
+            <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-16">
               
-              {/* Left Side: Text & CTAs stacked */}
-              <div className="flex flex-col lg:col-span-7 h-full">
-                <h2 className="font-display text-[clamp(2rem,3.5vw,3.5rem)] font-bold leading-[1.1] tracking-[-0.03em] text-paper">
-                  Senior-led, <span className="text-sage">accountable for outcomes.</span>
-                </h2>
+              {/* Left Column: Founder Image stretches to full height */}
+              <div className="lg:col-span-5 flex flex-col">
+                <div 
+                  data-about-item
+                  className="relative w-full h-full min-h-[400px] overflow-hidden rounded-[1.5rem] border border-paper/10 bg-charcoal/50"
+                >
+                  <Image
+                    src={content.about.founderImage}
+                    alt="Founder of Huxley Advisory"
+                    fill
+                    className="object-cover object-top"
+                    sizes="(max-width: 1024px) 100vw, 40vw"
+                  />
+                </div>
+              </div>
 
-                <div className="mt-8 flex flex-col gap-6">
-                  {content.about.paragraphs.map((paragraph) => (
-                    <div
-                      key={paragraph.text}
-                      data-about-item
-                      className="flex flex-col gap-2"
-                    >
-                      {paragraph.lead && (
-                        <span className="text-sm font-bold uppercase tracking-widest text-sage">
-                          {paragraph.lead}
-                        </span>
-                      )}
-                      <p className="text-lg font-medium leading-relaxed text-paper/80 xl:text-xl">
-                        {paragraph.text}
-                      </p>
-                    </div>
-                  ))}
+              {/* Right Column: Text pushes content, CTA stays at bottom */}
+              <div className="lg:col-span-7 flex flex-col justify-between h-full">
+                
+                {/* Top Content Area */}
+                <div>
+                  <h2 className="font-display text-[clamp(2rem,3.5vw,3.5rem)] font-bold leading-[1.1] tracking-[-0.03em] text-paper">
+                    Done the job, <span className="text-sage">not just advised on it.</span>
+                  </h2>
+                  
+                  <div className="mt-6 flex flex-col gap-4">
+                    {content.about.paragraphs.map((paragraph) => (
+                      <div key={paragraph} data-about-item>
+                        <p className="text-base font-medium leading-relaxed text-paper/80 sm:text-lg xl:text-xl">
+                          {paragraph}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div 
+                    data-about-item
+                    className="mt-6 inline-flex flex-col rounded-2xl border border-paper/10 bg-paper/[0.03] p-5 backdrop-blur-sm"
+                  >
+                    <p className="text-base font-bold text-paper">
+                      {content.about.founderName}
+                    </p>
+                    <p className="mt-1 text-sm font-medium text-paper/70">
+                      {content.about.founderRoles}
+                    </p>
+                    <p className="mt-2 text-xs font-semibold uppercase tracking-widest text-sage">
+                      {content.about.location}
+                    </p>
+                  </div>
                 </div>
 
+                {/* Bottom CTA Area pushed to the bottom by justify-between */}
                 <div
                   data-about-item
-                  className="mt-10 flex flex-col gap-3 border-t border-paper/10 pt-8 sm:flex-row sm:gap-4 xl:mt-12"
+                  className="mt-8 flex flex-col gap-3 border-t border-paper/10 pt-6 sm:flex-row sm:gap-4"
                 >
                   {content.about.ctas.map((cta) => (
                     <Cta key={cta.label} label={cta.label} href={cta.href} variant={cta.variant} />
                   ))}
                 </div>
-              </div>
 
-              {/* Right Side: Stat Cards Grid & Socials (Hidden on Mobile) */}
-              <div className="hidden lg:flex lg:col-span-5 flex-col justify-start pt-2 lg:pt-4">
-                <div className="grid grid-cols-2 gap-4">
-                  {content.about.stats.map((stat) => (
-                    <div
-                      key={stat.label}
-                      data-about-stat
-                      className="flex flex-col-reverse justify-between rounded-2xl border border-paper/10 bg-paper/[0.03] p-6 backdrop-blur-sm xl:p-8"
-                    >
-                      <dt className="mt-3 text-xs font-bold uppercase tracking-widest text-paper/60">
-                        {stat.label}
-                      </dt>
-                      <dd
-                        data-about-count
-                        data-from={stat.from}
-                        data-to={stat.to}
-                        data-suffix={stat.suffix}
-                        className="font-display text-4xl font-bold leading-none tracking-tight text-paper xl:text-5xl"
-                      >
-                        {stat.display}
-                      </dd>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Social Icons block */}
-                <div
-                  data-about-social
-                  className="mt-10 flex flex-col gap-4 border-t border-paper/10 pt-8"
-                >
-                  <p className="text-sm font-semibold uppercase tracking-widest text-paper/60">
-                    Follow us on:
-                  </p>
-                  <div className="flex items-center gap-4">
-                    {content.about.socials.map((social) => (
-                      <a
-                        key={social.label}
-                        href={social.href}
-                        target={social.href.startsWith("http") ? "_blank" : undefined}
-                        rel={social.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                        aria-label={social.label}
-                        className="group flex h-12 w-12 items-center justify-center rounded-full border-2 border-paper/20 text-paper transition-all duration-300 hover:border-sage hover:bg-sage hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sage"
-                      >
-                        <social.icon size={24} weight="bold" className="transition-transform duration-300 group-hover:scale-110" />
-                      </a>
-                    ))}
-                  </div>
-                </div>
               </div>
             </div>
 

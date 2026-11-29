@@ -135,7 +135,6 @@ function ClientCard({ client, id, hiddenCopy, onToggle }: ClientCardProps) {
   const [open, setOpen] = useState(false);
   const [origin, setOrigin] = useState({ x: 50, y: 100 });
   const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const lastPointer = useRef({ type: "mouse", x: 50, y: 100 });
   const impact = client.service === "Impact and SROI";
 
   const show = (x: number, y: number) => {
@@ -150,7 +149,9 @@ function ClientCard({ client, id, hiddenCopy, onToggle }: ClientCardProps) {
     onToggle(id, false);
   }, [id, onToggle]);
 
-  const toPercent = (event: React.PointerEvent<HTMLElement>) => {
+  const toPercent = (
+    event: React.MouseEvent<HTMLElement> | React.PointerEvent<HTMLElement>,
+  ) => {
     const rect = event.currentTarget.getBoundingClientRect();
     return {
       x: ((event.clientX - rect.left) / rect.width) * 100,
@@ -194,32 +195,32 @@ function ClientCard({ client, id, hiddenCopy, onToggle }: ClientCardProps) {
         type="button"
         tabIndex={hiddenCopy ? -1 : 0}
         aria-expanded={open}
+        // Desktop Mouse Hover Logic
         onPointerEnter={(event) => {
-          if (event.pointerType !== "mouse") return;
-          const point = toPercent(event);
-          show(point.x, point.y);
+          if (event.pointerType === "mouse") {
+            const point = toPercent(event);
+            show(point.x, point.y);
+          }
         }}
         onPointerMove={(event) => {
-          if (event.pointerType !== "mouse" || !open || reduceMotion) return;
-          const point = toPercent(event);
-          setTilt({ x: (point.y - 50) * -0.12, y: (point.x - 50) * 0.12 });
+          if (event.pointerType === "mouse" && open && !reduceMotion) {
+            const point = toPercent(event);
+            setTilt({ x: (point.y - 50) * -0.12, y: (point.x - 50) * 0.12 });
+          }
         }}
         onPointerLeave={(event) => {
           if (event.pointerType === "mouse") hide();
         }}
-        onPointerDown={(event) => {
-          const point = toPercent(event);
-          lastPointer.current = {
-            type: event.pointerType,
-            x: point.x,
-            y: point.y,
-          };
-        }}
+        // Mobile/Touch Click Logic (Ensures hover and click don't conflict)
         onClick={(event) => {
-          const direct = lastPointer.current.type !== "mouse" || event.detail === 0;
-          if (!direct) return;
-          if (open) hide();
-          else show(lastPointer.current.x, lastPointer.current.y);
+          if (event.detail === 0 || window.matchMedia("(pointer: coarse)").matches) {
+            if (open) {
+              hide();
+            } else {
+              const point = toPercent(event);
+              show(point.x, point.y);
+            }
+          }
         }}
         onFocus={(event) => {
           if (event.currentTarget.matches(":focus-visible")) show(50, 100);

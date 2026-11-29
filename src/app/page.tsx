@@ -3,6 +3,8 @@ import Hero from "@/components/sections/Hero";
 import TwoWays from "@/components/sections/TwoWays";
 import Clients from "@/components/sections/Clients";
 import Method from "@/components/sections/Method";
+import Testimonials from "@/components/sections/Testimonials";
+import Faq from "@/components/sections/Faq";
 
 export default function Home() {
   return (
@@ -13,12 +15,8 @@ export default function Home() {
         <TwoWays />
         <Clients />
         <Method />
-        <section
-          id="work"
-          className="flex min-h-screen items-center bg-charcoal px-5 sm:px-8 lg:px-12"
-        >
-          <h2 className="font-display text-4xl font-bold text-paper">Work</h2>
-        </section>
+        <Testimonials />
+        <Faq />
         <section
           id="contact"
           className="flex min-h-screen items-center bg-paper-alt px-5 sm:px-8 lg:px-12"
