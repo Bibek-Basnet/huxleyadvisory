@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 
@@ -28,7 +29,14 @@ const linkStyle =
 export default function Footer() {
   const pathname = usePathname();
   const router = useRouter();
-  const year = new Date().getFullYear();
+
+  // Cache Components blocks new Date() during prerender, so the year is read
+  // after mount. Prerender and first render both show 2026, so no mismatch.
+  const [year, setYear] = useState(2026);
+
+  useEffect(() => {
+    setYear(new Date().getFullYear());
+  }, []);
 
   const handleAnchorClick = (
     event: React.MouseEvent<HTMLAnchorElement>,
