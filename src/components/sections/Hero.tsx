@@ -1,10 +1,9 @@
 "use client";
 
-import { Fragment, useRef, useState } from "react";
-import Image from "next/image";
+import { useRef } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion } from "motion/react";
-import { gsap, useGSAP, ScrollTrigger } from "@/lib/gsap";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 const content = {
   headline: [
@@ -12,177 +11,307 @@ const content = {
     { text: "or both.", accent: true },
   ],
   body: "We write practical strategic plans and provide experienced leaders part-time for NZ businesses. Take one, or combine them. No templated frameworks, just senior operators who have run the functions they now lead.",
-  image: { src: "/images/hero.jpg", alt: "" },
-  about: {
-    heading: "Done the job, not just advised on it.",
-    paragraphs: [
-      "Huxley Advisory is run by someone who has led organisations, not just advised them. The person you meet is the person who does the work. No reports left in a drawer.",
-      "We bring real-world operational experience to every engagement, ensuring that the strategy we build together is actually executable.",
-    ],
-    founderName: "Alex Mercer",
-    founderRoles: "Former COO at TechFlow, GM at RetailGroup. BCom, MBA.",
-    location: "New Zealand · Est. 2024",
-    founderImage: "/images/hux.jpg", 
-    ctas: [
-      {
-        label: "How it works",
-        href: "/#method",
-        variant: "outline",
-      },
-      {
-        label: "Have a chat",
-        href: "/#contact",
-        variant: "solid",
-      },
-    ],
-  },
+  ctas: [
+    { label: "How it works", href: "/#method", variant: "solid" },
+    { label: "Have a chat", href: "/#contact", variant: "outline" },
+  ],
 } as const;
+
+const EASE_OUT = "ease-[cubic-bezier(0.22,1,0.36,1)]";
+
+/* ---------- Social logos (inline SVG, no extra packages) ---------- */
+
+const svgBase = {
+  viewBox: "0 0 24 24",
+  "aria-hidden": true,
+  focusable: false,
+  className: "size-7", // Increased from size-6
+} as const;
+
+function GmailIcon() {
+  return (
+    <svg {...svgBase} fill="currentColor">
+      <path d="M2.5 5.5v13h4V10l5.5 4.2L17.5 10v8.5h4v-13l-.8-.6L12 11 3.3 4.9z" />
+    </svg>
+  );
+}
+
+function LinkedInIcon() {
+  return (
+    <svg {...svgBase} fill="currentColor">
+      <rect x="3.6" y="9" width="3.4" height="11" />
+      <circle cx="5.3" cy="5.4" r="2" />
+      <path d="M10 9h3.2v1.6c.6-1 1.8-1.9 3.6-1.9 3.1 0 3.9 2 3.9 4.8V20h-3.3v-5.7c0-1.4-.3-2.5-1.8-2.5s-2.1 1.1-2.1 2.6V20H10z" />
+    </svg>
+  );
+}
+
+function InstagramIcon() {
+  return (
+    <svg
+      {...svgBase}
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+    >
+      <rect x="3.5" y="3.5" width="17" height="17" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <circle cx="17.3" cy="6.7" r="0.6" fill="currentColor" />
+    </svg>
+  );
+}
+
+function FacebookIcon() {
+  return (
+    <svg {...svgBase} fill="currentColor">
+      <path d="M13.5 21.5v-8.3h2.8l.45-3.3H13.5V7.8c0-.95.3-1.6 1.65-1.6h1.75V3.25c-.3-.04-1.35-.13-2.55-.13-2.5 0-4.2 1.5-4.2 4.3V9.9H7.3v3.3h2.85v8.3z" />
+    </svg>
+  );
+}
+
+type Social = {
+  name: string;
+  label: string;
+  href: string;
+  brand: string;
+  icon: ReactNode;
+};
+
+// TODO: replace the three profile URLs with the client's real accounts.
+const socials: Social[] = [
+  {
+    name: "Email",
+    label: "Email Huxley Advisory",
+    href: "mailto:dom@huxleyadvisory.co.nz",
+    brand: "#EA4335",
+    icon: <GmailIcon />,
+  },
+  {
+    name: "LinkedIn",
+    label: "Huxley Advisory on LinkedIn",
+    href: "https://www.linkedin.com/company/huxley-advisory",
+    brand: "#0A66C2",
+    icon: <LinkedInIcon />,
+  },
+  {
+    name: "Instagram",
+    label: "Huxley Advisory on Instagram",
+    href: "https://www.instagram.com/huxleyadvisory",
+    brand: "#E1306C",
+    icon: <InstagramIcon />,
+  },
+  {
+    name: "Facebook",
+    label: "Huxley Advisory on Facebook",
+    href: "https://www.facebook.com/huxleyadvisory",
+    brand: "#1877F2",
+    icon: <FacebookIcon />,
+  },
+];
+
+function SocialLink({
+  social,
+  tooltip = false,
+}: {
+  social: Social;
+  tooltip?: boolean;
+}) {
+  const external = !social.href.startsWith("mailto:");
+
+  return (
+    <li data-social>
+      <a
+        href={social.href}
+        data-magnetic
+        data-strength="0.3"
+        aria-label={social.label}
+        style={{ "--brand": social.brand } as CSSProperties}
+        {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+        // Increased size from size-11 to size-12
+        className={`group relative flex size-12 items-center justify-center rounded-full text-ink transition-[color,background-color,scale] duration-300 hover:scale-110 hover:bg-[var(--brand)] hover:text-white focus-visible:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent`}
+      >
+        {social.icon}
+        {tooltip ? (
+          <span
+            aria-hidden
+            className={`pointer-events-none absolute right-full mr-3 translate-x-2 whitespace-nowrap rounded-full bg-ink px-3 py-1.5 text-xs font-semibold text-paper opacity-0 transition-[opacity,translate] duration-300 ${EASE_OUT} group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100`}
+          >
+            {social.name}
+          </span>
+        ) : null}
+      </a>
+    </li>
+  );
+}
+
+/* ---------- CTA ---------- */
 
 type CtaProps = {
   label: string;
   href: string;
   variant: "solid" | "outline";
+  onAnchor: (event: React.MouseEvent<HTMLAnchorElement>, href: string) => void;
 };
 
-function Cta({ label, href, variant }: CtaProps) {
-  const reduceMotion = useReducedMotion();
-
+function Cta({ label, href, variant, onAnchor }: CtaProps) {
+  // Both variants carry the same 2px border so heights match exactly.
   const styles =
     variant === "solid"
-      ? "bg-paper text-ink hover:bg-sage"
-      : "border border-paper/30 text-paper hover:border-paper hover:bg-paper/10";
+      ? "border-ink bg-ink text-paper"
+      : "border-ink text-ink hover:text-paper";
+  const sweep = variant === "solid" ? "bg-moss" : "bg-ink";
 
   return (
-    <motion.div
-      whileTap={reduceMotion ? undefined : { scale: 0.97 }}
-      transition={{ type: "spring", stiffness: 400, damping: 28 }}
-      className="w-full sm:w-auto"
-    >
+    // Outer wrapper takes the entrance animation, the link takes the magnetic pull.
+    <div data-hero-fade className="w-full sm:w-auto">
       <Link
         href={href}
-        className={`flex items-center justify-center rounded-full px-6 py-3.5 text-sm font-semibold transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sage sm:px-8 sm:py-4 sm:text-base xl:text-[17px] ${styles}`}
+        data-magnetic
+        data-strength="0.2"
+        onClick={(event) => onAnchor(event, href)}
+        className={`group relative isolate flex h-14 w-full items-center justify-center overflow-hidden rounded-full border-2 px-9 text-sm font-semibold transition-[color,box-shadow,scale] duration-500 hover:shadow-[0_14px_30px_-14px_rgba(11,11,12,0.5)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent active:scale-[0.97] sm:w-auto sm:text-base ${styles}`}
       >
-        {label}
+        <span
+          aria-hidden
+          className={`absolute inset-0 -z-10 origin-bottom scale-y-0 transition-transform duration-500 ${EASE_OUT} group-hover:scale-y-100 ${sweep}`}
+        />
+        {/* Text roll: label slides up, a copy slides in from below */}
+        <span className="relative block overflow-hidden leading-[1.4]">
+          <span
+            className={`block transition-transform duration-500 ${EASE_OUT} group-hover:-translate-y-full`}
+          >
+            {label}
+          </span>
+          <span
+            aria-hidden
+            className={`absolute inset-0 block translate-y-full transition-transform duration-500 ${EASE_OUT} group-hover:translate-y-0`}
+          >
+            {label}
+          </span>
+        </span>
       </Link>
-    </motion.div>
+    </div>
   );
 }
 
+/* ---------- Hero ---------- */
+
 export default function Hero() {
   const root = useRef<HTMLElement>(null);
-  const frame = useRef<HTMLDivElement>(null);
-  const slot = useRef<HTMLDivElement>(null);
-  const panel = useRef<HTMLDivElement>(null);
-  const reduceMotion = useReducedMotion();
-  const [offset, setOffset] = useState({ x: 0, y: 0 });
+
+  const handleAnchorClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) => {
+    const target = document.getElementById(href.replace("/#", ""));
+    if (!target) return; // section not on the page, let the link behave normally
+    event.preventDefault();
+    const y = target.getBoundingClientRect().top + window.scrollY - 80;
+    window.scrollTo({ top: y, behavior: "smooth" });
+  };
 
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
 
-      const startBox = () => {
-        const el = slot.current;
-        if (!el) return { left: 0, top: 0, width: 0, height: 0 };
-        return {
-          left: el.offsetLeft,
-          top: el.offsetTop,
-          width: el.offsetWidth,
-          height: el.offsetHeight,
-        };
-      };
-
-      const syncPanel = (self: ScrollTrigger) => {
-        if (panel.current) {
-          panel.current.dataset.on = self.progress >= 0.4 ? "true" : "false";
-        }
-      };
-
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.set("[data-hero-content]", { visibility: "visible" });
 
+        /* Entrance */
         const intro = gsap.timeline({ defaults: { ease: "power4.out" } });
 
         intro
-          .from("[data-hero-word]", { yPercent: 115, duration: 1.1, stagger: 0.05 }, 0.2)
+          .from("[data-hero-word]", { yPercent: 115, duration: 1.1, stagger: 0.06 }, 0.1)
+          .from("[data-hero-fade]", { y: 22, opacity: 0, duration: 0.9, stagger: 0.1 }, 0.6)
           .fromTo(
-            "[data-hero-box]",
-            { clipPath: "inset(100% 0% 0% 0%)" },
-            {
-              clipPath: "inset(0% 0% 0% 0%)",
-              duration: 1.3,
-              ease: "power3.inOut",
-              clearProps: "clipPath",
-            },
-            0.3,
+            "[data-rail-line]",
+            { scaleY: 0 },
+            { scaleY: 1, duration: 1.1, ease: "power3.inOut" },
+            0.8,
           )
-          .from("[data-hero-fade]", { y: 20, opacity: 0, duration: 0.9 }, 0.9);
-
-        const zoom = gsap.timeline({
-          scrollTrigger: {
-            trigger: root.current,
-            start: "top top",
-            end: "bottom bottom",
-            scrub: 0.5,
-            invalidateOnRefresh: true,
-            onUpdate: syncPanel,
-            onRefresh: syncPanel,
-          },
-        });
-
-        zoom
-          .fromTo(
-            "[data-hero-box]",
-            {
-              left: () => startBox().left,
-              top: () => startBox().top,
-              width: () => startBox().width,
-              height: () => startBox().height,
-              borderRadius: 20,
-            },
-            {
-              left: 0,
-              top: 0,
-              width: () => frame.current?.clientWidth ?? window.innerWidth,
-              height: () => frame.current?.clientHeight ?? window.innerHeight,
-              borderRadius: 0,
-              ease: "none",
-              duration: 0.4,
-            },
-            0,
-          )
-          .fromTo(
-            "[data-hero-shade]",
-            { opacity: 0 },
-            { opacity: 1, ease: "none", duration: 0.4 },
-            0,
-          )
-          .fromTo(
-            "[data-hero-head], [data-hero-foot]",
-            { autoAlpha: 1, y: 0 },
-            {
-              autoAlpha: 0,
-              y: (index: number) => (index === 0 ? -30 : 30),
-              ease: "none",
-              duration: 0.08,
-            },
-            0.02,
-          )
-          .fromTo(
-            "[data-about-item]",
-            { y: 30, autoAlpha: 0 },
-            { y: 0, autoAlpha: 1, ease: "none", duration: 0.07, stagger: 0.03 },
-            0.42,
+          .from(
+            "[data-social]",
+            { scale: 0, opacity: 0, duration: 0.7, stagger: 0.08, ease: "back.out(2)" },
+            1.0,
           );
 
-        zoom.to({}, { duration: 0.4 }, 0.6);
+        const cleanups: Array<() => void> = [];
 
-        document.fonts?.ready.then(() => ScrollTrigger.refresh());
+        /* Cursor spotlight: soft glow + dot grid revealed around the mouse */
+        const section = root.current;
+        if (section) {
+          const pos = { x: 0, y: 0 };
+          const apply = () => {
+            section.style.setProperty("--mx", `${pos.x}px`);
+            section.style.setProperty("--my", `${pos.y}px`);
+          };
+          const mx = gsap.quickTo(pos, "x", { duration: 0.7, ease: "power3.out", onUpdate: apply });
+          const my = gsap.quickTo(pos, "y", { duration: 0.7, ease: "power3.out", onUpdate: apply });
+
+          const enter = (event: PointerEvent) => {
+            if (event.pointerType !== "mouse") return;
+            const rect = section.getBoundingClientRect();
+            pos.x = event.clientX - rect.left;
+            pos.y = event.clientY - rect.top;
+            apply();
+            gsap.to("[data-spot]", { opacity: 1, duration: 0.8, ease: "power2.out", overwrite: true });
+          };
+          const move = (event: PointerEvent) => {
+            if (event.pointerType !== "mouse") return;
+            const rect = section.getBoundingClientRect();
+            mx(event.clientX - rect.left);
+            my(event.clientY - rect.top);
+          };
+          const leave = () => {
+            gsap.to("[data-spot]", { opacity: 0, duration: 0.8, ease: "power2.out", overwrite: true });
+          };
+
+          section.addEventListener("pointerenter", enter);
+          section.addEventListener("pointermove", move);
+          section.addEventListener("pointerleave", leave);
+          cleanups.push(() => {
+            section.removeEventListener("pointerenter", enter);
+            section.removeEventListener("pointermove", move);
+            section.removeEventListener("pointerleave", leave);
+          });
+        }
+
+        /* Magnetic pull on buttons, mouse only */
+        root.current
+          ?.querySelectorAll<HTMLElement>("[data-magnetic]")
+          .forEach((el) => {
+            const zone = el.parentElement;
+            if (!zone) return;
+
+            const strength = Number(el.dataset.strength ?? 0.3);
+            const xTo = gsap.quickTo(el, "x", { duration: 0.6, ease: "power3.out" });
+            const yTo = gsap.quickTo(el, "y", { duration: 0.6, ease: "power3.out" });
+
+            const move = (event: PointerEvent) => {
+              if (event.pointerType !== "mouse") return;
+              const rect = zone.getBoundingClientRect();
+              xTo((event.clientX - (rect.left + rect.width / 2)) * strength);
+              yTo((event.clientY - (rect.top + rect.height / 2)) * strength);
+            };
+            const leave = () => {
+              xTo(0);
+              yTo(0);
+            };
+
+            zone.addEventListener("pointermove", move);
+            zone.addEventListener("pointerleave", leave);
+            cleanups.push(() => {
+              zone.removeEventListener("pointermove", move);
+              zone.removeEventListener("pointerleave", leave);
+            });
+          });
+
+        return () => cleanups.forEach((fn) => fn());
       });
 
       mm.add("(prefers-reduced-motion: reduce)", () => {
         gsap.set("[data-hero-content]", { visibility: "visible" });
-        gsap.set("[data-hero-box]", { ...startBox(), borderRadius: 20 });
-        if (panel.current) panel.current.dataset.on = "true";
       });
 
       return () => mm.revert();
@@ -190,172 +319,113 @@ export default function Hero() {
     { scope: root },
   );
 
-  const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
-    if (reduceMotion || event.pointerType !== "mouse") return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    setOffset({
-      x: ((event.clientX - rect.left) / rect.width - 0.5) * -20,
-      y: ((event.clientY - rect.top) / rect.height - 0.5) * -20,
-    });
-  };
-
-  const resetPointer = () => setOffset({ x: 0, y: 0 });
+  const dotMask =
+    "radial-gradient(280px circle at var(--mx) var(--my), #000 0%, transparent 100%)";
 
   return (
     <section
       ref={root}
-      className="relative h-[305svh] bg-paper motion-reduce:h-auto"
+      style={{ "--mx": "50%", "--my": "50%" } as CSSProperties}
+      className="relative flex min-h-svh items-center bg-paper-alt pb-12 pt-28 sm:pb-16 sm:pt-32"
     >
+      {/* Cursor spotlight layers (hidden until the mouse enters) */}
       <div
-        ref={frame}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={resetPointer}
-        className="sticky top-0 isolate flex h-svh w-full flex-col overflow-hidden motion-reduce:static motion-reduce:h-auto"
-      >
+        aria-hidden
+        data-spot
+        className="pointer-events-none absolute inset-0 z-0 opacity-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(520px circle at var(--mx) var(--my), rgba(169,196,178,0.35), transparent 70%)",
+        }}
+      />
+      <div
+        aria-hidden
+        data-spot
+        className="pointer-events-none absolute inset-0 z-0 opacity-0"
+        style={{
+          backgroundImage:
+            "radial-gradient(circle, rgba(11,11,12,0.28) 1.2px, transparent 1.4px)",
+          backgroundSize: "22px 22px",
+          maskImage: dotMask,
+          WebkitMaskImage: dotMask,
+        }}
+      />
+
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8 lg:px-12">
+        {/* Social rail, right side, desktop only */}
         <div
-          data-hero-box
-          className="absolute z-0 overflow-hidden bg-paper-alt"
+          data-hero-content
+          className="invisible absolute right-5 top-1/2 hidden -translate-y-1/2 flex-col items-center gap-4 sm:right-8 lg:right-12 lg:flex"
         >
-          <motion.div
-            animate={{ x: offset.x, y: offset.y }}
-            transition={{ type: "spring", stiffness: 60, damping: 20, mass: 0.6 }}
-            className="absolute -inset-3"
-          >
-            <Image
-              src={content.image.src}
-              alt={content.image.alt}
-              fill
-              preload
-              sizes="100vw"
-              className="object-cover"
-            />
-          </motion.div>
-          <div className="absolute inset-0 bg-ink/10" />
-          <div
-            data-hero-shade
-            className="absolute inset-0 bg-ink/85 opacity-0"
+          <span
+            aria-hidden
+            data-rail-line
+            className="block h-24 w-px origin-bottom bg-ink/25"
+          />
+          {/* Increased gap from gap-1 to gap-3 */}
+          <ul className="flex flex-col items-center gap-3">
+            {socials.map((social) => (
+              <SocialLink key={social.label} social={social} tooltip />
+            ))}
+          </ul>
+          <span
+            aria-hidden
+            data-rail-line
+            className="block h-24 w-px origin-top bg-ink/25"
           />
         </div>
 
-        <div
-          data-hero-head
-          data-hero-content
-          className="invisible relative z-10 mx-auto w-full max-w-7xl px-5 pt-[120px] sm:px-8 sm:pt-[140px] lg:px-12 lg:pt-[180px]"
-        >
-          <h1 className="font-display text-[1.5rem] font-bold leading-[1.08] tracking-[-0.03em] text-ink min-[420px]:text-[1.75rem] sm:text-[clamp(1.75rem,3.5vw,3.5rem)]">
-            {content.headline.map((part) => (
-              <span key={part.text} className="block whitespace-nowrap">
-                {part.text.split(" ").map((word, index, all) => (
-                  <Fragment key={`${word}-${index}`}>
-                    <span className="inline-block overflow-hidden pb-[0.1em] align-top">
-                      <span
-                        data-hero-word
-                        className={`inline-block ${part.accent ? "text-moss" : ""}`}
-                      >
-                        {word}
-                      </span>
+        <div data-hero-content className="invisible">
+          <h1 className="font-display text-[2rem] font-bold leading-[1.06] tracking-[-0.035em] text-ink sm:text-[clamp(1.9rem,min(4.7vw,8svh),4.25rem)]">
+            {content.headline.map((part) => {
+              const line = part.text.split(" ").map((word, index, all) => (
+                <span key={`${word}-${index}`}>
+                  <span className="inline-block overflow-hidden pb-[0.12em] align-top">
+                    <span
+                      data-hero-word
+                      className={`inline-block ${part.accent ? "text-moss" : ""}`}
+                    >
+                      {word}
                     </span>
-                    {index < all.length - 1 ? " " : null}
-                  </Fragment>
-                ))}
-              </span>
-            ))}
+                  </span>
+                  {index < all.length - 1 ? " " : null}
+                </span>
+              ));
+
+              return (
+                <span key={part.text} className="block sm:whitespace-nowrap">
+                  {line}
+                </span>
+              );
+            })}
           </h1>
-        </div>
 
-        <div className="mx-auto my-4 flex min-h-0 w-full max-w-7xl flex-1 px-5 sm:my-5 sm:px-8 lg:px-12 motion-reduce:min-h-[45svh]">
-          <div ref={slot} className="w-full" />
-        </div>
-
-        <div
-          data-hero-foot
-          data-hero-content
-          className="invisible relative z-10 mx-auto w-full max-w-7xl px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:px-8 sm:pb-8 lg:px-12"
-        >
           <p
             data-hero-fade
-            className="w-full text-base font-medium leading-relaxed text-graphite sm:text-lg lg:text-xl [@media(max-height:700px)]:hidden"
+            className="mt-6 max-w-[44rem] text-base font-medium leading-relaxed text-graphite sm:mt-7 sm:text-lg lg:text-xl"
           >
             {content.body}
           </p>
-        </div>
 
-        {/* About Section Overlay */}
-        <div
-          ref={panel}
-          data-about-panel
-          data-on="false"
-          className="absolute inset-0 z-10 data-[on=false]:invisible motion-reduce:relative motion-reduce:inset-auto motion-reduce:bg-charcoal motion-reduce:py-16"
-        >
-          <div className="mx-auto flex h-full w-full max-w-7xl flex-col overflow-y-auto px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[100px] sm:px-8 sm:pb-10 sm:pt-[140px] lg:justify-center lg:overflow-visible lg:px-12 lg:pb-12 lg:pt-[180px] motion-reduce:overflow-visible motion-reduce:pb-0 motion-reduce:pt-0">
-            
-            <div className="grid items-stretch gap-8 lg:grid-cols-12 lg:gap-16">
-              
-              {/* Left Column: Founder Image */}
-              <div className="lg:col-span-5 flex flex-col">
-                <div 
-                  data-about-item
-                  className="relative w-full flex-1 min-h-[250px] lg:min-h-[400px] overflow-hidden rounded-[1.5rem] border border-paper/10 bg-charcoal/50"
-                >
-                  <Image
-                    src={content.about.founderImage}
-                    alt="Founder of Huxley Advisory"
-                    fill
-                    className="object-cover object-top"
-                    sizes="(max-width: 1024px) 100vw, 40vw"
-                  />
-                </div>
-              </div>
-
-              {/* Right Column: Text & Content */}
-              <div className="lg:col-span-7 flex flex-col justify-between h-full">
-                
-                {/* Top Content Area */}
-                <div>
-                  <h2 className="font-display text-[clamp(1.75rem,3.5vw,3.5rem)] font-bold leading-[1.1] tracking-[-0.03em] text-paper">
-                    Done the job, <span className="text-sage">not just advised on it.</span>
-                  </h2>
-                  
-                  <div className="mt-6 flex flex-col gap-4">
-                    {content.about.paragraphs.map((paragraph) => (
-                      <div key={paragraph} data-about-item>
-                        <p className="text-sm font-medium leading-relaxed text-paper/80 sm:text-base lg:text-lg xl:text-xl">
-                          {paragraph}
-                        </p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div 
-                    data-about-item
-                    className="mt-6 inline-flex flex-col rounded-2xl border border-paper/10 bg-paper/[0.03] p-4 backdrop-blur-sm sm:p-5"
-                  >
-                    <p className="text-base font-bold text-paper">
-                      {content.about.founderName}
-                    </p>
-                    <p className="mt-1 text-xs font-medium text-paper/70 sm:text-sm">
-                      {content.about.founderRoles}
-                    </p>
-                    <p className="mt-2 text-[10px] font-semibold uppercase tracking-widest text-sage sm:text-xs">
-                      {content.about.location}
-                    </p>
-                  </div>
-                </div>
-
-                {/* Bottom CTA Area */}
-                <div
-                  data-about-item
-                  className="mt-8 flex flex-col gap-3 border-t border-paper/10 pt-6 sm:flex-row sm:gap-4"
-                >
-                  {content.about.ctas.map((cta) => (
-                    <Cta key={cta.label} label={cta.label} href={cta.href} variant={cta.variant} />
-                  ))}
-                </div>
-
-              </div>
-            </div>
-
+          <div className="mt-8 flex flex-col gap-3 sm:mt-10 sm:flex-row sm:gap-4">
+            {content.ctas.map((cta) => (
+              <Cta
+                key={cta.label}
+                label={cta.label}
+                href={cta.href}
+                variant={cta.variant}
+                onAnchor={handleAnchorClick}
+              />
+            ))}
           </div>
+
+          {/* Social row, shown below desktop where there is no room for the rail */}
+          {/* Increased gap from gap-1 to gap-2 and adjusted -ml */}
+          <ul className="-ml-3 mt-6 flex items-center gap-2 lg:hidden">
+            {socials.map((social) => (
+              <SocialLink key={social.label} social={social} />
+            ))}
+          </ul>
         </div>
       </div>
     </section>

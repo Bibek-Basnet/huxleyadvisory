@@ -126,6 +126,7 @@ function pick<T extends Element = HTMLElement>(
   return scope ? Array.from(scope.querySelectorAll<T>(selector)) : [];
 }
 
+// Changed background to bg-white for the inputs to contrast against the card
 const control =
   "w-full rounded-xl border border-ink/20 bg-white px-4 py-3 text-base font-medium text-ink placeholder:text-stone transition-colors duration-200 hover:border-ink/40 focus:border-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent aria-[invalid=true]:border-red-700";
 
@@ -314,10 +315,11 @@ export default function Contact() {
   const sending = status === "sending";
 
   return (
+    // Section background changed to bg-paper (off-white/greyish)
     <section
       id="contact"
       ref={root}
-      className="bg-white py-20 sm:py-24 lg:py-28"
+      className="bg-paper py-20 sm:py-24 lg:py-28"
     >
       <div className="mx-auto grid w-full max-w-7xl items-stretch gap-12 px-5 sm:px-8 lg:grid-cols-12 lg:gap-x-16 lg:px-12">
         
@@ -405,7 +407,7 @@ export default function Contact() {
         <div
           data-contact-card
           data-contact-content
-          className="invisible flex h-full flex-col rounded-[1.5rem] border border-ink/10 bg-paper p-6 sm:p-8 lg:col-span-7 lg:p-8"
+          className="invisible flex h-full flex-col rounded-[1.5rem] border border-ink/10 bg-white p-6 shadow-sm sm:p-8 lg:col-span-7 lg:p-8"
         >
           {status === "success" ? (
             <div
@@ -530,7 +532,7 @@ export default function Contact() {
                           className={`flex h-full flex-col gap-0.5 rounded-xl border p-3.5 transition-colors duration-200 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-accent ${
                             selected
                               ? "border-accent bg-accent"
-                              : "border-ink/20 bg-white hover:border-ink/40"
+                              : "border-ink/20 bg-paper/50 hover:border-ink/40 hover:bg-paper"
                           }`}
                         >
                           <span

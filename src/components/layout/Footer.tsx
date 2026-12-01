@@ -12,7 +12,6 @@ const content = {
   links: [
     { label: "Services", href: "/#twoways" },
     { label: "How it works", href: "/#method" },
-    { label: "Testimonials", href: "/#testimonials" },
     { label: "Contact", href: "/#contact" },
   ],
   legalHeading: "Legal",

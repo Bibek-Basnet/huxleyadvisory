@@ -1,110 +1,39 @@
 "use client";
 
-import {
-  Fragment,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { Fragment, useRef, useState } from "react";
 import Image from "next/image";
-import {
-  AnimatePresence,
-  motion,
-  useReducedMotion,
-  type Variants,
-} from "motion/react";
 import { gsap, useGSAP, ScrollTrigger } from "@/lib/gsap";
 
 const content = {
   heading: [
-    { word: "Trusted", accent: false },
-    { word: "by", accent: true },
+    { word: "Worked", accent: false },
+    { word: "with", accent: true },
   ],
   clients: [
-    {
-      name: "Surfing for Farmers",
-      sector: "Not-for-profit",
-      service: "Impact and SROI",
-      logo: "/logos/SFF.png",
-      about: "Surf days that support the mental health of farming communities.",
-      work: "SROI analysis, theory of change and impact reporting.",
-    },
-    {
-      name: "T2",
-      sector: "Retail",
-      service: "Fractional",
-      logo: "/logos/T2.png",
-      about: "A tea brand and retailer known for its loose-leaf range.",
-      work: "Fractional leadership, embedded in the team.",
-    },
-    {
-      name: "Bioderma",
-      sector: "Skincare",
-      service: "Fractional",
-      logo: "/logos/Bioderma.png",
-      about: "A dermatological skincare brand from France.",
-      work: "Fractional leadership, embedded in the team.",
-    },
-    {
-      name: "NAOS",
-      sector: "Skincare",
-      service: "Fractional",
-      logo: "/logos/Naos.png",
-      about: "A French dermo-cosmetic skincare group.",
-      work: "Fractional leadership, embedded in the team.",
-    },
-    {
-      name: "Amazonia",
-      sector: "Wellness",
-      service: "Fractional",
-      logo: "/logos/Amazonia.png",
-      about: "A natural health and wellness brand.",
-      work: "Fractional leadership, embedded in the team.",
-    },
-    {
-      name: "RAW",
-      sector: "Wellness",
-      service: "Fractional",
-      logo: "/logos/Raw.jpeg",
-      about: "A wellness brand.",
-      work: "Fractional leadership, embedded in the team.",
-    },
+    { name: "Surfing for Farmers", logo: "/logos/SFF.png" },
+    { name: "T2", logo: "/logos/T2.png" },
+    { name: "Bioderma", logo: "/logos/Bioderma.png" },
+    { name: "NAOS", logo: "/logos/Naos.png" },
+    { name: "Amazonia", logo: "/logos/Amazonia.png" },
+    { name: "RAW", logo: "/logos/Raw.jpeg" },
   ],
 } as const;
 
-type Client = (typeof content.clients)[number];
-
 const copies = [0, 1, 2];
 
-const ease: [number, number, number, number] = [0.22, 1, 0.36, 1];
-
-const list: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.07, delayChildren: 0.18 } },
-};
-
-const item: Variants = {
-  hidden: { opacity: 0, y: 16 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.5, ease } },
-};
-
-type LogoMarkProps = {
+type LogoProps = {
   name: string;
   src: string;
-  compact?: boolean;
+  decorative: boolean;
 };
 
-function LogoMark({ name, src, compact = false }: LogoMarkProps) {
+function Logo({ name, src, decorative }: LogoProps) {
   const [failed, setFailed] = useState(false);
 
+  // If an image is missing, show the name instead of a broken icon.
   if (failed) {
     return (
-      <span
-        className={`absolute inset-0 flex items-center justify-center px-2 text-center font-display font-bold leading-tight text-ink ${
-          compact ? "text-xs" : "text-lg"
-        }`}
-      >
+      <span className="absolute inset-0 flex items-center justify-center px-2 text-center font-display text-lg font-bold leading-tight text-ink">
         {name}
       </span>
     );
@@ -113,211 +42,12 @@ function LogoMark({ name, src, compact = false }: LogoMarkProps) {
   return (
     <Image
       src={src}
-      alt=""
+      alt={decorative ? "" : name}
       fill
-      sizes="320px"
+      sizes="160px"
       onError={() => setFailed(true)}
-      className={`object-contain mix-blend-multiply ${compact ? "p-1.5" : ""}`}
+      className="object-contain mix-blend-multiply"
     />
-  );
-}
-
-type ClientCardProps = {
-  client: Client;
-  id: string;
-  hiddenCopy: boolean;
-  onToggle: (id: string, open: boolean) => void;
-};
-
-function ClientCard({ client, id, hiddenCopy, onToggle }: ClientCardProps) {
-  const card = useRef<HTMLButtonElement>(null);
-  const reduceMotion = useReducedMotion();
-  const [open, setOpen] = useState(false);
-  const [origin, setOrigin] = useState({ x: 50, y: 100 });
-  const [tilt, setTilt] = useState({ x: 0, y: 0 });
-  const impact = client.service === "Impact and SROI";
-
-  const show = (x: number, y: number) => {
-    setOrigin({ x, y });
-    setOpen(true);
-    onToggle(id, true);
-  };
-
-  const hide = useCallback(() => {
-    setOpen(false);
-    setTilt({ x: 0, y: 0 });
-    onToggle(id, false);
-  }, [id, onToggle]);
-
-  const toPercent = (
-    event: React.MouseEvent<HTMLElement> | React.PointerEvent<HTMLElement>,
-  ) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-    return {
-      x: ((event.clientX - rect.left) / rect.width) * 100,
-      y: ((event.clientY - rect.top) / rect.height) * 100,
-    };
-  };
-
-  useEffect(() => {
-    if (!open) return;
-
-    const onDown = (event: PointerEvent) => {
-      if (card.current && !card.current.contains(event.target as Node)) hide();
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") hide();
-    };
-
-    document.addEventListener("pointerdown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, hide]);
-
-  const circle = (radius: number) =>
-    `circle(${radius}% at ${origin.x}% ${origin.y}%)`;
-
-  return (
-    <motion.div
-      animate={{
-        y: open && !reduceMotion ? -8 : 0,
-        rotateX: reduceMotion ? 0 : tilt.x,
-        rotateY: reduceMotion ? 0 : tilt.y,
-        transformPerspective: 1000,
-      }}
-      transition={{ type: "spring", stiffness: 200, damping: 22 }}
-    >
-      <button
-        ref={card}
-        type="button"
-        tabIndex={hiddenCopy ? -1 : 0}
-        aria-expanded={open}
-        // Desktop Mouse Hover Logic
-        onPointerEnter={(event) => {
-          if (event.pointerType === "mouse") {
-            const point = toPercent(event);
-            show(point.x, point.y);
-          }
-        }}
-        onPointerMove={(event) => {
-          if (event.pointerType === "mouse" && open && !reduceMotion) {
-            const point = toPercent(event);
-            setTilt({ x: (point.y - 50) * -0.12, y: (point.x - 50) * 0.12 });
-          }
-        }}
-        onPointerLeave={(event) => {
-          if (event.pointerType === "mouse") hide();
-        }}
-        // Mobile/Touch Click Logic (Ensures hover and click don't conflict)
-        onClick={(event) => {
-          if (event.detail === 0 || window.matchMedia("(pointer: coarse)").matches) {
-            if (open) {
-              hide();
-            } else {
-              const point = toPercent(event);
-              show(point.x, point.y);
-            }
-          }
-        }}
-        onFocus={(event) => {
-          if (event.currentTarget.matches(":focus-visible")) show(50, 100);
-        }}
-        onBlur={hide}
-        className="relative block h-[23rem] w-full overflow-hidden rounded-[1.25rem] border border-ink/10 bg-paper text-left focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent lg:rounded-[1.5rem]"
-      >
-        <span className="sr-only">
-          {client.name}. {client.sector}. {client.service}. {client.about}{" "}
-          {client.work}
-        </span>
-
-        <span aria-hidden="true" className="absolute inset-0 flex flex-col p-5 lg:p-6">
-          <span className="text-base font-semibold text-graphite lg:text-lg">
-            {client.sector}
-          </span>
-          <span className="relative my-5 block flex-1">
-            <LogoMark name={client.name} src={client.logo} />
-          </span>
-          <span
-            className={`w-fit rounded-full border px-4 py-1.5 text-sm font-semibold ${
-              impact
-                ? "border-accent bg-accent text-paper"
-                : "border-ink/30 text-ink"
-            }`}
-          >
-            {client.service}
-          </span>
-        </span>
-
-        <AnimatePresence>
-          {open && (
-            <motion.span
-              key="panel"
-              aria-hidden="true"
-              initial={{ clipPath: circle(0) }}
-              animate={{ clipPath: circle(150) }}
-              exit={{ clipPath: circle(0) }}
-              transition={{ duration: reduceMotion ? 0 : 0.7, ease }}
-              className="absolute inset-0 block bg-accent"
-            >
-              <motion.span
-                variants={list}
-                initial="hidden"
-                animate="show"
-                exit={{ opacity: 0, transition: { duration: 0.12 } }}
-                className="flex h-full flex-col p-5 lg:p-6"
-              >
-                <motion.span
-                  variants={item}
-                  className="flex items-start justify-between gap-3"
-                >
-                  <span className="relative block h-14 w-20 overflow-hidden rounded-xl bg-white">
-                    <LogoMark name={client.name} src={client.logo} compact />
-                  </span>
-                  <span className="text-sm font-semibold text-sage">
-                    {client.sector}
-                  </span>
-                </motion.span>
-
-                <motion.span
-                  variants={item}
-                  className="mt-5 block font-display text-2xl font-bold tracking-tight text-paper"
-                >
-                  {client.name}
-                </motion.span>
-
-                <motion.span variants={item} className="mt-4 block">
-                  <span className="block text-sm font-semibold text-sage">
-                    What they do
-                  </span>
-                  <span className="mt-1 block text-base font-semibold leading-snug text-paper/90">
-                    {client.about}
-                  </span>
-                </motion.span>
-
-                <motion.span variants={item} className="mt-4 block">
-                  <span className="block text-sm font-semibold text-sage">
-                    What we did
-                  </span>
-                  <span className="mt-1 block text-base font-semibold leading-snug text-paper/90">
-                    {client.work}
-                  </span>
-                </motion.span>
-
-                <motion.span
-                  variants={item}
-                  className="mt-auto w-fit rounded-full bg-sage px-4 py-1.5 text-sm font-semibold text-ink"
-                >
-                  {client.service}
-                </motion.span>
-              </motion.span>
-            </motion.span>
-          )}
-        </AnimatePresence>
-      </button>
-    </motion.div>
   );
 }
 
@@ -326,14 +56,6 @@ export default function Clients() {
   const head = useRef<HTMLDivElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
-  const openIds = useRef(new Set<string>());
-  const paused = useRef(false);
-
-  const handleToggle = useCallback((id: string, isOpen: boolean) => {
-    if (isOpen) openIds.current.add(id);
-    else openIds.current.delete(id);
-    paused.current = openIds.current.size > 0;
-  }, []);
 
   useGSAP(
     () => {
@@ -350,7 +72,7 @@ export default function Clients() {
           .from("[data-trust-word]", { yPercent: 115, duration: 1.1, stagger: 0.08 });
 
         gsap.from(viewport.current, {
-          y: 50,
+          y: 40,
           opacity: 0,
           duration: 1.1,
           ease: "power4.out",
@@ -358,6 +80,7 @@ export default function Clients() {
           scrollTrigger: { trigger: viewport.current, start: "top 90%", once: true },
         });
 
+        /* Endless drift. Three identical copies, so shifting by one third loops cleanly. */
         const marquee = gsap.to(track.current, {
           xPercent: -100 / 3,
           duration: 40,
@@ -377,9 +100,9 @@ export default function Clients() {
           },
         });
 
+        /* Eases to a stop on hover, and speeds up a little while the page is scrolling */
         const tick = () => {
-          const still = hovering || paused.current;
-          const boost = still
+          const boost = hovering
             ? 0
             : 1 + Math.min(Math.abs(trigger.getVelocity()) / 400, 4);
           marquee.timeScale(marquee.timeScale() + (boost - marquee.timeScale()) * 0.08);
@@ -440,7 +163,7 @@ export default function Clients() {
       <div
         ref={viewport}
         data-trust-content
-        className="invisible relative mt-8 overflow-hidden py-3 motion-reduce:overflow-x-auto lg:mt-12"
+        className="invisible relative mt-8 overflow-hidden py-4 motion-reduce:overflow-x-auto lg:mt-12"
       >
         <div
           aria-hidden="true"
@@ -456,21 +179,16 @@ export default function Clients() {
             <ul
               key={copy}
               aria-hidden={copy > 0 ? true : undefined}
-              className={`flex shrink-0 gap-3 pr-3 sm:gap-4 sm:pr-4 motion-reduce:px-5 sm:motion-reduce:px-8 ${
+              className={`flex shrink-0 gap-10 pr-10 sm:gap-14 sm:pr-14 lg:gap-16 lg:pr-16 motion-reduce:px-5 sm:motion-reduce:px-8 ${
                 copy > 0 ? "motion-reduce:hidden" : ""
               }`}
             >
               {content.clients.map((client) => (
                 <li
                   key={`${copy}-${client.name}`}
-                  className="w-[16.5rem] shrink-0 sm:w-[18rem] lg:w-[19.5rem]"
+                  className="relative aspect-square w-24 shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 sm:w-28 lg:w-36"
                 >
-                  <ClientCard
-                    client={client}
-                    id={`${copy}-${client.name}`}
-                    hiddenCopy={copy > 0}
-                    onToggle={handleToggle}
-                  />
+                  <Logo name={client.name} src={client.logo} decorative={copy > 0} />
                 </li>
               ))}
             </ul>
