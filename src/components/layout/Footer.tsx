@@ -7,7 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 const content = {
   brand: "Huxley Advisory",
   description:
-    "Fractional executives who close your leadership gap from inside the room, and impact measurement that proves your outcomes to funders and boards.",
+    "Clear priorities your team can act on, and senior leadership without a full-time salary. Take one, or both. Built by someone who has done the job, not by a template.",
   navHeading: "Navigate",
   links: [
     { label: "Services", href: "/#twoways" },

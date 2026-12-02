@@ -10,7 +10,7 @@ const content = {
     { text: "A clear plan, a senior leader", accent: false },
     { text: "or both.", accent: true },
   ],
-  body: "We write practical strategic plans and provide experienced leaders part-time for NZ businesses. Take one, or combine them. No templated frameworks, just senior operators who have run the functions they now lead.",
+  body: "Know where your business is heading, and have someone senior to get it there. A practical strategic plan gives your team clear priorities. An experienced part-time leader gets things moving, without the cost of a full-time hire. Take one, or combine them. No off-the-shelf frameworks: advice from someone who has run the roles, not a template.",
   ctas: [
     { label: "How it works", href: "/#method", variant: "solid" },
     { label: "Have a chat", href: "/#contact", variant: "outline" },

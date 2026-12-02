@@ -10,12 +10,13 @@ const content = {
     { word: "with", accent: true },
   ],
   clients: [
-    { name: "Surfing for Farmers", logo: "/logos/SFF.png" },
-    { name: "T2", logo: "/logos/T2.png" },
-    { name: "Bioderma", logo: "/logos/Bioderma.png" },
-    { name: "NAOS", logo: "/logos/Naos.png" },
-    { name: "Amazonia", logo: "/logos/Amazonia.png" },
-    { name: "RAW", logo: "/logos/Raw.jpeg" },
+    { name: "Disney", logo: "/logos/disney.png", hasBorder: true },
+    { name: "Surfing for Farmers", logo: "/logos/SFF.png", hasBorder: false },
+    { name: "T2", logo: "/logos/T2.png", hasBorder: false },
+    { name: "Bioderma", logo: "/logos/Bioderma.png", hasBorder: true },
+    { name: "NAOS", logo: "/logos/Naos.png", hasBorder: true },
+    { name: "Amazonia", logo: "/logos/Amazonia.png", hasBorder: false },
+    { name: "RAW", logo: "/logos/Raw.jpeg", hasBorder: false },
   ],
 } as const;
 
@@ -25,15 +26,16 @@ type LogoProps = {
   name: string;
   src: string;
   decorative: boolean;
+  hasBorder: boolean;
 };
 
-function Logo({ name, src, decorative }: LogoProps) {
+function Logo({ name, src, decorative, hasBorder }: LogoProps) {
   const [failed, setFailed] = useState(false);
 
   // If an image is missing, show the name instead of a broken icon.
   if (failed) {
     return (
-      <span className="absolute inset-0 flex items-center justify-center px-2 text-center font-display text-lg font-bold leading-tight text-ink">
+      <span className="absolute inset-0 flex items-center justify-center px-2 text-center font-display text-sm font-bold leading-tight text-ink">
         {name}
       </span>
     );
@@ -46,7 +48,10 @@ function Logo({ name, src, decorative }: LogoProps) {
       fill
       sizes="160px"
       onError={() => setFailed(true)}
-      className="object-contain mix-blend-multiply"
+      // If it has a border, add padding inside the box. Otherwise, just object-contain.
+      className={`object-contain transition-all duration-500 ${
+        hasBorder ? "p-3 mix-blend-normal sm:p-4" : "mix-blend-multiply"
+      }`}
     />
   );
 }
@@ -179,16 +184,27 @@ export default function Clients() {
             <ul
               key={copy}
               aria-hidden={copy > 0 ? true : undefined}
-              className={`flex shrink-0 gap-10 pr-10 sm:gap-14 sm:pr-14 lg:gap-16 lg:pr-16 motion-reduce:px-5 sm:motion-reduce:px-8 ${
+              // Removed excess gap padding since there are no boxes on most
+              className={`flex shrink-0 items-center gap-8 pr-8 sm:gap-12 sm:pr-12 lg:gap-16 lg:pr-16 motion-reduce:px-5 sm:motion-reduce:px-8 ${
                 copy > 0 ? "motion-reduce:hidden" : ""
               }`}
             >
               {content.clients.map((client) => (
                 <li
                   key={`${copy}-${client.name}`}
-                  className="relative aspect-square w-24 shrink-0 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-110 sm:w-28 lg:w-36"
+                  // 1:1 aspect ratio. Conditional border only on specific logos.
+                  className={`relative aspect-square w-24 shrink-0 sm:w-28 lg:w-36 ${
+                    client.hasBorder
+                      ? "rounded-2xl border border-ink/10 bg-white shadow-sm"
+                      : ""
+                  }`}
                 >
-                  <Logo name={client.name} src={client.logo} decorative={copy > 0} />
+                  <Logo
+                    name={client.name}
+                    src={client.logo}
+                    decorative={copy > 0}
+                    hasBorder={client.hasBorder}
+                  />
                 </li>
               ))}
             </ul>

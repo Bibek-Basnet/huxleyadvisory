@@ -19,8 +19,7 @@ const content = {
       title: "A strategic plan",
       text: "A short, practical plan that cuts through the noise. We help you define exactly where you are, where you want to be, and the concrete steps that will get you there. No 100-page decks-just a clear roadmap that aligns your team and drives execution.",
       points: ["Business plans", "Growth plans", "Planning days"],
-      audience: "SMEs and Startups",
-      cta: { label: "Explore Strategic Planning", href: "/#contact" }, // You can update this link later
+      cta: { label: "Explore Strategic Planning", href: "/#contact" },
     },
     {
       id: "senior-leader",
@@ -28,10 +27,9 @@ const content = {
       tab: "A part-time senior leader",
       question: "Need senior leadership without a full-time hire?",
       title: "A part-time senior leader",
-      text: "An experienced General Manager or Operations lead embedded in your business one to three days a week. You get the strategic oversight, operational rigor, and calm leadership of a seasoned executive-without the overhead of a full-time salary.",
+      text: "An experienced General Manager or Operations lead embedded in your business one to three days a week. You get the strategic oversight, operational support, and leadership of a seasoned executive-without the overhead of a full-time salary.",
       points: ["Part-time GM", "Operations lead", "Leave cover"],
-      audience: "Established Businesses",
-      cta: { label: "Explore Part-time Leadership", href: "/#contact" }, // You can update this link later
+      cta: { label: "Explore Part-time Leadership", href: "/#contact" },
     },
   ],
 } as const;
@@ -73,7 +71,6 @@ export default function TwoWays() {
 
   return (
     <MotionConfig reducedMotion="user">
-      {/* Added id="twoways" here */}
       <section
         id="twoways"
         ref={root}
@@ -123,13 +120,10 @@ export default function TwoWays() {
                 <div className="h-1.5 w-full bg-ink/5 transition-colors duration-500 group-hover:bg-moss" />
                 
                 <div className="flex flex-1 flex-col p-6 sm:p-8 lg:p-10">
-                  {/* Top row with number and audience */}
+                  {/* Top row with number only */}
                   <div className="flex items-center justify-between gap-4">
                     <span className="font-display text-2xl font-bold text-ink/20 transition-colors duration-500 group-hover:text-moss/40">
                       {way.number}
-                    </span>
-                    <span className="inline-flex w-fit items-center rounded-full border border-moss/20 bg-moss/5 px-3 py-1 text-xs font-bold uppercase tracking-widest text-moss">
-                      {way.audience}
                     </span>
                   </div>
 

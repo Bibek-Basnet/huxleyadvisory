@@ -15,9 +15,8 @@ const content = {
     "We bring real-world operational experience to every engagement, ensuring that the strategy we build together is actually executable.",
   ],
   founder: {
-    // TODO: replace with the client's real details.
-    name: "Alex Mercer",
-    roles: "Former COO at TechFlow, GM at RetailGroup. BCom, MBA.",
+    name: "Dominic Huxley",
+    roles: "Former Chief Commercial Officer, GM. MBA, BCom.",
     location: "New Zealand · Est. 2024",
     image: "/images/hux.jpg",
   },
@@ -118,7 +117,7 @@ export default function About() {
           </div>
         </div>
 
-        {/* Copy: heading and paragraphs at the top, founder + CTA pinned to the bottom */}
+        {/* Copy: heading, paragraphs, founder details, and CTA stacked naturally */}
         <div
           data-about-content
           className="invisible flex flex-col lg:col-span-7 lg:h-full"
@@ -155,50 +154,47 @@ export default function About() {
             ))}
           </div>
 
-          {/* Bottom row: founder card and CTA, centred on one line with clear space between */}
+          {/* Founder Card */}
           <div
             data-about-item
-            className="mt-10 flex flex-wrap items-center gap-5 border-t border-ink/10 pt-8 sm:gap-6 lg:mt-auto"
+            className="mt-8 w-full max-w-[38rem] rounded-2xl bg-paper p-6 sm:p-8"
           >
-            <div
-              className={`grow basis-[18rem] rounded-2xl bg-paper px-6 py-5 transition-[transform,box-shadow] duration-500 ${EASE_OUT} hover:-translate-y-1 hover:shadow-[0_18px_40px_-24px_rgba(11,11,12,0.35)]`}
-            >
-              <p className="font-display text-lg font-bold tracking-tight text-ink">
-                {content.founder.name}
-              </p>
-              <p className="mt-1 text-sm font-medium leading-snug text-graphite sm:text-base">
-                {content.founder.roles}
-              </p>
-              <p className="mt-3 text-xs font-semibold uppercase tracking-widest text-moss">
-                {content.founder.location}
-              </p>
-            </div>
+            <p className="font-display text-xl font-bold tracking-tight text-ink">
+              {content.founder.name}
+            </p>
+            <p className="mt-2 text-base font-medium leading-snug text-graphite">
+              {content.founder.roles}
+            </p>
+            <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-moss">
+              {content.founder.location}
+            </p>
+          </div>
 
-            <div className="w-full sm:w-auto">
-              <Link
-                href={content.cta.href}
-                onClick={(event) => handleAnchorClick(event, content.cta.href)}
-                className="group relative isolate flex h-14 w-full items-center justify-center overflow-hidden rounded-full border-2 border-ink bg-ink px-9 text-sm font-semibold text-paper transition-[box-shadow,scale] duration-500 hover:shadow-[0_14px_30px_-14px_rgba(11,11,12,0.5)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent active:scale-[0.97] sm:w-auto sm:text-base"
-              >
+          {/* CTA Button */}
+          <div data-about-item className="mt-8 w-full sm:w-auto">
+            <Link
+              href={content.cta.href}
+              onClick={(event) => handleAnchorClick(event, content.cta.href)}
+              className="group relative isolate flex h-14 w-full items-center justify-center overflow-hidden rounded-full border-2 border-ink bg-ink px-9 text-sm font-semibold text-paper transition-[box-shadow,scale] duration-500 hover:shadow-[0_14px_30px_-14px_rgba(11,11,12,0.5)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent active:scale-[0.97] sm:w-auto sm:text-base"
+            >
+              <span
+                aria-hidden
+                className={`absolute inset-0 -z-10 origin-bottom scale-y-0 bg-moss transition-transform duration-500 ${EASE_OUT} group-hover:scale-y-100`}
+              />
+              <span className="relative block overflow-hidden leading-[1.4]">
+                <span
+                  className={`block transition-transform duration-500 ${EASE_OUT} group-hover:-translate-y-full`}
+                >
+                  {content.cta.label}
+                </span>
                 <span
                   aria-hidden
-                  className={`absolute inset-0 -z-10 origin-bottom scale-y-0 bg-moss transition-transform duration-500 ${EASE_OUT} group-hover:scale-y-100`}
-                />
-                <span className="relative block overflow-hidden leading-[1.4]">
-                  <span
-                    className={`block transition-transform duration-500 ${EASE_OUT} group-hover:-translate-y-full`}
-                  >
-                    {content.cta.label}
-                  </span>
-                  <span
-                    aria-hidden
-                    className={`absolute inset-0 block translate-y-full transition-transform duration-500 ${EASE_OUT} group-hover:translate-y-0`}
-                  >
-                    {content.cta.label}
-                  </span>
+                  className={`absolute inset-0 block translate-y-full transition-transform duration-500 ${EASE_OUT} group-hover:translate-y-0`}
+                >
+                  {content.cta.label}
                 </span>
-              </Link>
-            </div>
+              </span>
+            </Link>
           </div>
         </div>
       </div>
