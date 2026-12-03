@@ -13,7 +13,7 @@ const content = {
   details: [
     {
       label: "Email",
-      value: "hello@huxleyadvisory.com",
+      value: "dom@huxleyadvisory.co.nz",
       href: "mailto:hello@huxleyadvisory.com",
       hideOnMobile: false,
     },
