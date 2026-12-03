@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 
 // Fill these in with the client's real details before launch.
 const COMPANY = "Huxley Advisory Limited"; // confirm exact registered name
-const EMAIL = "hello@huxleyadvisory.co.nz"; // confirm contact email
+const EMAIL = "dom@huxleyadvisory.co.nz"; // confirm contact email
 const ADDRESS = "[Registered business address], New Zealand";
 
 export default function PrivacyPolicyPage() {

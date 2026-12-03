@@ -51,14 +51,14 @@ export const metadata: Metadata = {
     title: TITLE,
     description: DESCRIPTION,
     images: [
-      { url: "/og-image.jpg", width: 1200, height: 630, alt: SITE_NAME },
+      { url: "/og-image.png", width: 1200, height: 630, alt: SITE_NAME },
     ],
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
     description: DESCRIPTION,
-    images: ["/og-image.jpg"],
+    images: ["/og-image.png"],
   },
   robots: {
     index: true,
@@ -100,7 +100,7 @@ const jsonLd = {
       "@id": `${SITE_URL}/#service`,
       name: SITE_NAME,
       url: SITE_URL,
-      image: `${SITE_URL}/og-image.jpg`,
+      image: `${SITE_URL}/og-image.png`,
       description: DESCRIPTION,
       areaServed: { "@type": "Country", name: "New Zealand" },
       address: { "@type": "PostalAddress", addressCountry: "NZ" },

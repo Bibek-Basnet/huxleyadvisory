@@ -18,7 +18,7 @@ const content = {
     name: "Dominic Huxley",
     roles: "Former Chief Commercial Officer, GM. MBA, BCom.",
     location: "New Zealand · Est. 2024",
-    image: "/images/hux.jpg",
+    image: "/images/hux.jpeg",
   },
   cta: { label: "Have a chat", href: "/#contact" },
 } as const;
@@ -66,7 +66,6 @@ export default function About() {
           .from("[data-about-word]", { yPercent: 115, duration: 1.1, stagger: 0.05 }, 0.2)
           .from("[data-about-item]", { y: 24, opacity: 0, duration: 0.9, stagger: 0.12 }, 0.6);
 
-        /* Slow parallax on the photo while the section scrolls past */
         gsap.fromTo(
           "[data-about-img]",
           { yPercent: -5 },
@@ -92,10 +91,18 @@ export default function About() {
     { scope: root },
   );
 
+  // Flatten the heading so it flows naturally as a single paragraph of text
+  const words = content.heading.flatMap((part) =>
+    part.text.split(" ").map((word) => ({
+      word,
+      accent: part.accent,
+    })),
+  );
+
   return (
     <section ref={root} id="about" className="bg-white py-20 sm:py-24 lg:py-32">
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:items-stretch lg:gap-16 lg:px-12">
-        {/* Photo: on desktop it stretches to match the height of the text column */}
+        {/* Photo */}
         <div
           ref={imageWrap}
           data-about-content
@@ -117,28 +124,25 @@ export default function About() {
           </div>
         </div>
 
-        {/* Copy: heading, paragraphs, founder details, and CTA stacked naturally */}
+        {/* Copy */}
         <div
           data-about-content
           className="invisible flex flex-col lg:col-span-7 lg:h-full"
         >
+          {/* Changed this h2 to a single continuous text flow */}
           <h2 className="font-display text-[clamp(2rem,3.4vw,3.25rem)] font-bold leading-[1.06] tracking-[-0.035em] text-ink">
-            {content.heading.map((part) => (
-              <span key={part.text} className="block sm:whitespace-nowrap">
-                {part.text.split(" ").map((word, index, all) => (
-                  <Fragment key={`${word}-${index}`}>
-                    <span className="inline-block overflow-hidden pb-[0.1em] align-top">
-                      <span
-                        data-about-word
-                        className={`inline-block ${part.accent ? "text-moss" : ""}`}
-                      >
-                        {word}
-                      </span>
-                    </span>
-                    {index < all.length - 1 ? " " : null}
-                  </Fragment>
-                ))}
-              </span>
+            {words.map(({ word, accent }, index) => (
+              <Fragment key={`${word}-${index}`}>
+                <span className="inline-block overflow-hidden pb-[0.1em] align-top">
+                  <span
+                    data-about-word
+                    className={`inline-block ${accent ? "text-moss" : ""}`}
+                  >
+                    {word}
+                  </span>
+                </span>
+                {index < words.length - 1 ? " " : null}
+              </Fragment>
             ))}
           </h2>
 

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 // Fill these in with the client's real details before launch.
 const COMPANY = "Huxley Advisory Limited"; // confirm exact registered name
-const EMAIL = "hello@huxleyadvisory.co.nz"; // confirm contact email
+const EMAIL = "dom@huxleyadvisory.co.nz"; // confirm contact email
 const ADDRESS = "[Registered business address], New Zealand";
 const NOTICE_DAYS = "30"; // keep the same as the Terms and Conditions
 const MEETING_HOURS = "24"; // notice needed to reschedule a meeting
